@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Recruitment Command Center</title>
+<meta name="claude:search" content="An AI recruitment agency command center where an orchestrator coordinates four AI agents: market intelligence, business development, recruitment and executive reporting. A step-by-step workflow page shows how the agents hand work to each other and where the owner steps in. A Play demo button walks through a full cycle with fictional data. The owner reviews live job listings, a client CRM, a candidate database, match scores, pipelines, daily reports, audit logs and an approval queue for outbound emails and candidate submissions. It looks like a navy-sidebar operations dashboard with teal accents, kanban boards and agent status panels.">
+<meta name="robots" content="noindex,nofollow">
+<style>@font-face{font-family:Manrope;src:url(../manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}</style>
+<script src="store.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061634);--panel:light-dark(#f3f5f8,#0a2150);--line:light-dark(#d8dee8,#1d3466);--ink:light-dark(#0c1a35,#eef2f8);--mute:light-dark(#4c5a75,#a9b6cf);--acc:#3fd6c6;--accink:#061634;--side:#061634;--teal:light-dark(#08736d,#3fd6c6);--good:light-dark(#08736d,#3fd6c6);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5a00,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:8px 16px;min-height:40px;font-weight:600}
+button:hover{border-color:var(--ink)}button.pri:hover{background:var(--teal);border-color:var(--teal);color:#fff}a{color:var(--teal)}nav a,.card a,a.card{color:inherit}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.dark{background:#0a2150;color:#fff;border-color:#0a2150}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;font-weight:600;min-height:32px;padding:4px 10px;font-size:14px}a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}a.btn:hover{border-color:var(--ink)}
+button.sm{min-height:32px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}aside :focus-visible{outline-color:#3fd6c6}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#eef1f4;padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:800;font-size:20px;padding:0 10px 4px;line-height:1.1}
+.brand{display:flex;gap:10px;align-items:flex-start;letter-spacing:-.03em}.brand svg{width:30px;height:30px;flex:none}.brand small{display:block;font-weight:500;font-size:13px;color:#a9b6cf;margin-top:4px;letter-spacing:0}
+nav{display:flex;flex-direction:column;gap:2px;margin-top:18px}
+nav a{text-decoration:none;padding:9px 10px;border-radius:8px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:#dde5f3}
+nav a:hover{background:#0a2150;color:#fff}
+nav a.on{background:#3fd6c6;color:#061634}
+.badge{background:#e5484d;color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;font-weight:700}
+nav a.on .badge{background:#061634}
+.engine{margin:18px 10px 0;padding-top:14px;border-top:1px solid #ffffff26;font-size:13px;color:#a9b6cf}
+.engine b{color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b6672;margin-right:6px}
+.dot.run{background:var(--acc);animation:p 1s infinite alternate}.dot.ok{background:#3fd6c6}.dot.err{background:#ff8a80}
+@keyframes p{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot.run{animation:none}}
+main{padding:24px clamp(16px,3vw,36px) 60px;max-width:1320px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0;font-weight:600;letter-spacing:-.03em}
+h2{font-size:20px;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:16px;margin:0 0 6px;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.kpi.hot{background:var(--acc);color:var(--accink)}.kpi.hot span{color:#0a2150}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.panel{background:var(--panel);border-radius:12px;padding:16px}
+.muted{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.high{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.tag.good{color:var(--good)}.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:22px;background:#0a2150;border-radius:3px;min-width:2px}:root[data-theme=dark] .bar i{background:#a9b6cf}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#a9b6cf}}
+.bar i.acc{background:var(--acc)!important}
+.bar b{text-align:right}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--panel);border-radius:12px;padding:10px;min-height:200px}
+.col h3{display:flex;justify-content:space-between;font-size:14px;padding:4px 4px 8px}
+.item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.item b{display:block;font-size:15px}
+.item select{font-size:14px;padding:4px 6px;margin-top:6px}
+.score{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;font-weight:800;border:3px solid var(--line);flex:none}
+.score.s-hi{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.score.s-mid{border-color:var(--teal)}
+.agent{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.agent header{padding:14px 16px;background:var(--panel);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.agent .body{padding:14px 16px;display:grid;gap:12px;flex:1}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.mini b{display:block;font-size:22px;font-weight:800}
+.mini span{font-size:12px;color:var(--mute);font-weight:600}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+ul.plain li:last-child{border:0}
+.log li{display:grid;grid-template-columns:70px 130px minmax(0,1fr);gap:10px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.banner{padding:12px 16px;border-radius:4px;background:var(--panel);margin-bottom:16px;font-size:15px;border-left:4px solid var(--teal)}
+.banner.err{border-left-color:var(--bad)}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(640px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px #0003;transform:translateX(105%);transition:transform .2s;z-index:20;overflow:auto;padding:24px}
+#drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+#scrim{position:fixed;inset:0;background:#0005;z-index:19;display:none}#scrim.open{display:block}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:30;display:none;max-width:90vw}
+.appr{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:4px}
+.appr.sent{opacity:.7}
+.report section{border-top:1px solid var(--line);padding:14px 0}
+.report h3 span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accink);font-size:13px;margin-right:8px}
+.scroll{overflow-x:auto}
+.menu{display:none}
+.hub{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:26px}
+.hub .card{padding:14px;border-top:4px solid var(--c,#0a2150)}
+.hub h3{font-size:15px}.hub p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.flow{display:grid}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;position:relative;padding-bottom:14px}
+.step::before{content:'';position:absolute;left:25px;top:52px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--bg);border:2px solid var(--line);position:relative;z-index:1}
+.step.done .num{background:#0a2150;color:#fff;border-color:#0a2150}
+.step.live .num{background:#061634;color:#3fd6c6;border-color:#3fd6c6;box-shadow:0 0 0 6px color-mix(in oklab,#3fd6c6 35%,transparent)}.step.live .sbox{border:2px solid #061634;box-shadow:0 8px 24px #06163422}
+.step.you .num{background:var(--acc);color:#061634;border-color:var(--acc)}
+.sbox{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.step.you .sbox{border:2px solid var(--acc);background:color-mix(in oklab,var(--acc) 10%,var(--bg))}
+.sbox p{margin:4px 0 0;font-size:15px;color:var(--mute);max-width:70ch}
+.sbox .cnt{text-align:right;white-space:nowrap}.sbox .cnt b{display:block;font-size:28px;line-height:1.1;font-weight:800}.sbox .cnt span{font-size:13px;color:var(--mute)}
+.sbox .acts{grid-column:1/-1}
+.who{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-right:8px;vertical-align:2px}
+.lane-mi{background:#d9f6f2;color:#08736d}.lane-bd{background:#dde5f3;color:#0a2150}.lane-rec{background:#fdecc8;color:#6b4300}.lane-rep{background:#e6e9ee;color:#33405a}.lane-orch{background:#061634;color:#fff}.lane-you{background:#3fd6c6;color:#061634}
+.journey{display:flex;overflow-x:auto;margin:14px 0 4px;padding-bottom:4px}
+.js{flex:1 0 74px;text-align:center;font-size:12px;font-weight:600;color:var(--mute);position:relative;padding-top:26px}
+.js::before{content:'';position:absolute;top:8px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line);z-index:1}
+.js::after{content:'';position:absolute;top:14px;left:-50%;width:100%;height:2px;background:var(--line)}
+.js:first-child::after{display:none}
+.js.ok{color:var(--ink)}.js.ok::before{background:#0a2150;border-color:#0a2150}.js.ok::after{background:#0a2150}
+.js.now{color:var(--ink)}.js.now::before{background:var(--acc);border-color:var(--acc);width:18px;height:18px;margin-left:-9px;top:6px}
+.next{border:2px solid var(--acc);border-radius:8px;padding:14px 16px;margin:10px 0;background:color-mix(in oklab,var(--acc) 10%,var(--bg))}
+.next h3{margin:0 0 4px}
+.todo li{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media(max-width:1000px){.hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sbox{grid-template-columns:1fr}.sbox .cnt{text-align:left}.hub{grid-template-columns:1fr}}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:12px}nav{flex-direction:row;overflow-x:auto;margin-top:10px}nav a{flex:none}.engine{display:none}}
+@media(max-width:600px){.kpis,.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.bar{grid-template-columns:100px minmax(0,1fr) 36px}.mini{grid-template-columns:repeat(2,1fr)}.log li{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand" id="brand"></div>
+  <nav id="nav"></nav>
+  <div class="engine" id="engine">Starting…</div>
+</aside>
+<main id="view"><p class="muted">Loading the command center…</p></main>
+</div>
+<div id="scrim"></div>
+<div id="drawer" role="dialog" aria-modal="true" aria-label="Details"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const startOfDay=(d=new Date())=>{d=new Date(d);d.setHours(0,0,0,0);return d.getTime()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const hash=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
+const money=n=>n?'$'+Math.round(+n).toLocaleString():'—';
+const fmtT=t=>t?new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+const fmtD=t=>t?new Date(t).toLocaleDateString([], {month:'short',day:'numeric'}):'';
+const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+const errMsg=e=>e?.message||e?.code||String(e);
+const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim());
+const toast=m=>{if(window.WEB_DEMO&&Date.now()-(toast.block||0)<300&&!String(m).startsWith('On the website'))return;const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800)};
+const vals=o=>Object.values(o||{});
+
+/* ---------- domain constants ---------- */
+const AG={orch:{n:'Central Orchestrator',s:'Orchestrator',d:'Assigns work, routes handoffs between agents, retries failures, keeps the shared CRM and knowledge base.'},
+mi:{n:'Market Intelligence & Talent Sourcing',s:'Market Intel',d:'Scans Dice and Indeed for new IT roles, extracts skills and salary, removes duplicates, hands hiring companies to BD and matches to Recruitment.'},
+bd:{n:'Business Development Manager',s:'Business Dev',d:'Researches hiring companies, finds decision-maker roles, drafts personalised outreach and follow-ups, watches for replies.'},
+rec:{n:'Recruitment Agent',s:'Recruitment',d:'Analyses client requirements, scores and ranks candidates, shortlists, prepares summaries and client submissions.'},
+rep:{n:'Executive Reporting',s:'Reporting',d:'Collects every agent\'s activity, tracks conversion and bottlenecks, writes the daily and weekly executive summary.'}};
+const CST=['Identified','Contacted','Interested','Screening','Shortlisted','Interviewing','Offered','Placed'];
+const BST=['Prospect','Contacted','Interested','Meetings Scheduled','Requirements Received','Negotiation','Won','Lost'];
+const ROLES=['AI Engineer','Agentic AI Engineer','Full Stack Developer','Forward Deployed Engineer','Data Engineer','Data Scientist','DevOps Engineer','Cloud Engineer','AWS Engineer','Azure Engineer','Python Developer','Java Developer','Cybersecurity Engineer','Site Reliability Engineer','Engineering Manager','Solutions Architect'];
+const CATS=['AI / Agentic AI','Full Stack','Forward Deployed','Data Engineering','Data Science','Cloud & DevOps','AWS / Azure','Python / Java','Cybersecurity & SRE','Management & Architecture','Other'];
+const DEF={agency:'Strandwell',sender:'',signature:'',services:'IT recruitment, contract staffing, consulting and talent acquisition for technology teams',location:'remote',country:'US',diceLocation:'',roles:ROLES.slice(),rolesPerRun:3,roleCursor:0,autopilot:false,
+sched:{mi:{on:true,times:'09:00,15:00'},bd:{on:true,times:'10:00'},rec:{on:true,times:'11:00,16:00'},rep:{on:true,times:'18:00'},weekly:{on:true,day:5,time:'17:30'}},
+cooldownDays:21,followUpDays:5,maxFollowUps:2,matchThreshold:70,feePct:18,retentionDays:365,lastRuns:{}};
+const VIEWS=[['flow','How it works'],['overview','Executive overview'],['agents','AI agents'],['approvals','Approvals'],['crm','Clients & CRM'],['bd','BD pipeline'],['jobs','Job opportunities'],['candidates','Candidates'],['matching','Matching & shortlist'],['pipeline','Recruitment pipeline'],['reports','Reports'],['logs','Activity log'],['settings','Settings & schedules']];
+
+/* ---------- state ---------- */
+const S={jobs:{},clients:{},cands:{},matches:{},approvals:{},tasks:{},reports:{},logs:{},settings:structuredClone(DEF),loaded:{},err:''};
+let db=null,mcp=null,sample=null,canWeb=false,route='overview',sel={job:'',agent:'',q:'',cat:'',logAgent:''},edits={};
+const set=()=>({...DEF,...S.settings,sched:{...DEF.sched,...(S.settings.sched||{})}});
+
+/* ---------- persistence ---------- */
+const chains={};
+function write(path,data,del){const p=(chains[path]||Promise.resolve()).catch(()=>{}).then(()=>del?db.doc(path).delete():db.doc(path).set(data));chains[path]=p;p.catch(e=>{S.err='Saving failed: '+errMsg(e);render()});return p}
+function save(col,id,obj){S[col][id]=obj;schedule();return db?write(col+'/'+id,obj):Promise.resolve()}
+function upd(col,id,ch){const o={...(S[col][id]||{}),...ch};return save(col,id,o)}
+function remove(col,id){delete S[col][id];schedule();return db?write(col+'/'+id,null,true):Promise.resolve()}
+function saveSettings(ch){S.settings={...set(),...ch};schedule();return db?write('config/settings',S.settings):Promise.resolve()}
+
+let pendingLog=[],logTimer=0;
+function log(agent,action,detail,isDemo){const e={t:Date.now(),agent,action,detail:String(detail||'').slice(0,400),...(isDemo?{demo:true}:{})};const d=dayKey();S.logs[d]=[...(S.logs[d]||[]),e];pendingLog.push(e);clearTimeout(logTimer);logTimer=setTimeout(flushLog,1500);schedule()}
+function flushLog(){if(!db||!S.loaded.logs){logTimer=setTimeout(flushLog,2000);return}const d=dayKey(),ents=(S.logs[d]||[]).slice(-900);pendingLog=[];write('logs/'+d,{day:d,entries:ents})}
+
+/* ---------- connectors + Claude ---------- */
+async function tool(server,name,input){if(!mcp)throw{code:'capability_disabled',message:'Connectors are not available in this view'};const r=await mcp.callTool(server,name,input);return r.payload}
+async function ask(prompt,{web=false,tier='default'}={}){if(!sample)throw{code:'not_granted',message:'Claude is not available in this view'};const o={modelTier:tier};if(web&&canWeb)o.webSearch=true;return sample.json(prompt,o)}
+const retryable=e=>e&&(e.retryable||/rate_limited|server_unavailable|unavailable|timeout/.test(e.code||''));
+
+/* ---------- orchestrator ---------- */
+const Q=[];let running=null;
+function enqueue(agent,kind,input,label,front){if(WEB){toast.block=Date.now();toast('On the website, agents only run in the demo. Press Play demo to watch the full cycle.');return null}const id='t'+uid();save('tasks',id,{id,agent,kind,input:input||{},label,status:'queued',attempts:0,created:Date.now()});front?Q.unshift(id):Q.push(id);setTimeout(pump,0);return id}
+async function pump(){if(running)return;while(Q.length){const id=Q.shift(),t=S.tasks[id];if(!t||t.status!=='queued')continue;running=t;render();await runTask(t)}running=null;render()}
+async function runTask(t){await upd('tasks',t.id,{status:'running',started:Date.now()});try{const out=await H[t.kind](t.input,t);await upd('tasks',t.id,{status:'done',finished:Date.now(),result:String(out||'').slice(0,400),error:''});log(t.agent,'Completed',t.label+(out?' — '+out:''))}catch(e){const n=(t.attempts||0)+1,again=retryable(e)&&n<3;await upd('tasks',t.id,{status:again?'retrying':'failed',attempts:n,error:errMsg(e),finished:Date.now()});log(t.agent,again?'Retry scheduled':'Failed',t.label+': '+errMsg(e));if(again)setTimeout(()=>{upd('tasks',t.id,{status:'queued'});Q.push(t.id);pump()},Math.max(e.retryAfterMs||0,8000)*n)}}
+function retryTask(id){const t=S.tasks[id];if(!t)return;upd('tasks',id,{status:'queued',attempts:0,error:''});Q.push(id);log('orch','Retry requested',t.label);pump()}
+function runAgent(a,why){if(WEB)return enqueue();const lab={mi:'Market scan',bd:'Business development cycle',rec:'Recruitment cycle',rep:'Daily executive summary'}[a];if(a==='rep')return enqueue('rep','rep.daily',{},lab);log('orch','Assigned',lab+(why?' ('+why+')':''));return enqueue(a,a+'.plan',{},lab)}
+function fullCycle(why){if(WEB)return enqueue();log('orch','Full cycle started',why||'manual');['mi','bd','rec','rep'].forEach(a=>runAgent(a,why))}
+
+/* ---------- Market Intelligence ---------- */
+function parseIndeed(md){return String(md||'').split('**Job Title:**').slice(1).map(b=>{const f={title:b.split('\n')[0].trim()};for(const m of b.matchAll(/\*\*([^*]+?):\*\*\s*(.*)/g))f[m[1].trim()]=m[2].trim();const na=v=>!v||v==='N/A'?'':v;return{source:'Indeed',sid:na(f['Job Id']),title:f.title,company:na(f.Company),location:na(f.Location),salary:na(f.Compensation),url:na(f['View Job URL']),posted:Date.parse(f['Posted on'])||null,summary:'',employerType:'',employment:na(f['Job Type']),workplace:/remote/i.test(f.Location||'')?'Remote':''}})}
+const isAgency=n=>/staffing|recruit|talent (solutions|partners|group)|consult(ing|ants)? group|search partners|workforce/i.test(n||'');
+const H={};
+H['mi.plan']=async()=>{const s=set(),roles=s.roles.length?s.roles:ROLES,n=Math.min(s.rolesPerRun,roles.length),c=s.roleCursor||0,pick=[];for(let i=0;i<n;i++)pick.push(roles[(c+i)%roles.length]);await saveSettings({roleCursor:(c+n)%roles.length});pick.slice().reverse().forEach(r=>enqueue('mi','mi.scan',{role:r},'Scan: '+r,true));return 'Scanning '+pick.join(', ')};
+H['mi.scan']=async({role})=>{const s=set();const found=[];let errs=[];
+ try{const p=await tool('Dice','search_jobs',{keyword:role,jobs_per_page:25,posted_date:'THREE',sort:'datePosted',...(s.diceLocation?{location:s.diceLocation}:{})});for(const j of(p?.data||[]))found.push({source:'Dice',sid:j.guid,title:j.title,company:j.companyName,location:j.jobLocation?.displayName||'',salary:j.salary||'',url:j.detailsPageUrl,posted:Date.parse(j.postedDate)||null,summary:j.summary||'',employerType:j.employerType||'',employment:j.employmentType||'',workplace:(j.workplaceTypes||[]).join(', ')})}catch(e){errs.push(e);log('mi','Source error','Dice: '+errMsg(e))}
+ try{const p=await tool('Indeed','search_jobs',{search:role,location:s.location||'remote',country_code:s.country||'US'});found.push(...parseIndeed(typeof p==='string'?p:p?.result))}catch(e){errs.push(e);log('mi','Source error','Indeed: '+errMsg(e))}
+ if(!found.length&&errs.length)throw errs[0];
+ const fresh=[];let dup=0;const seen=new Set();
+ for(const j of found){if(!j.title)continue;const key=norm(j.title)+'|'+norm(j.company)+'|'+norm(String(j.location).split(',')[0]);const id='j'+hash(key);if(S.jobs[id]||seen.has(id)){dup++;continue}seen.add(id);fresh.push({...j,id,key,role})}
+ if(fresh.length){let meta=[];try{meta=await ask(`You are the Market Intelligence agent of an IT recruitment agency. For each job listing below, extract structured data.
+Return a JSON array, one object per listing, in the same order: {"i":index,"skills":[up to 8 key technical skills],"soft":[up to 3 non-technical skills],"category":one of ${JSON.stringify(CATS)},"seniority":"Junior|Mid|Senior|Lead|Manager","minYears":number or null,"priority":"high|medium|low" (high = strong fit for an IT staffing agency: in-demand role, direct employer, clear budget)}.
+Listings: ${JSON.stringify(fresh.map((j,i)=>({i,title:j.title,company:j.company,location:j.location,salary:j.salary,employer:j.employerType,summary:String(j.summary).slice(0,500)})))}`)}catch(e){log('mi','Enrichment skipped',errMsg(e))}
+  const M={};(Array.isArray(meta)?meta:[]).forEach(m=>M[m.i]=m);
+  fresh.forEach((j,i)=>{const m=M[i]||{};save('jobs',j.id,{...j,skills:m.skills||[],soft:m.soft||[],category:CATS.includes(m.category)?m.category:'Other',seniority:m.seniority||'',minYears:m.minYears??null,priority:m.priority||'medium',status:'new',found:Date.now(),isReq:false})})}
+ let np=0;
+ for(const j of fresh){if(!j.company||j.employerType==='Recruiter'||isAgency(j.company))continue;const cid='c'+hash(norm(j.company));const c=S.clients[cid];if(c?.demo)continue;
+  if(c){if(!(c.signals||[]).includes(j.id))save('clients',cid,{...c,signals:[...(c.signals||[]),j.id].slice(-30)})}
+  else{np++;save('clients',cid,{id:cid,name:j.company,stage:'Prospect',source:'Market Intelligence',created:Date.now(),signals:[j.id],contacts:[],notes:'',value:0,priority:'',history:[{t:Date.now(),stage:'Prospect'}]})}}
+ if(np)log('orch','Handoff MI → BD',np+' new prospect companies from '+role+' listings');
+ if(fresh.length&&activeCands().length)enqueue('mi','mi.match',{jobIds:fresh.map(j=>j.id)},'Match new '+role+' jobs to candidates',true);
+ return `${found.length} listings, ${fresh.length} new, ${dup} duplicates skipped, ${np} new prospects`};
+const activeCands=(demoSet=false)=>vals(S.cands).filter(c=>c.basis&&c.stage!=='Placed'&&!!c.demo===demoSet);
+const candBrief=c=>({id:c.id,title:c.title,skills:c.skills,years:c.years,location:c.location,remote:c.remoteOk,availability:c.availability,salary:c.salary,summary:String(c.summary||'').slice(0,400)});
+H['mi.match']=async({jobIds})=>{const jobs=jobIds.map(i=>S.jobs[i]).filter(Boolean),cs=activeCands();if(!jobs.length||!cs.length)return 'nothing to match';
+ const r=await ask(`You match candidates to new job listings for a recruitment agency. Return a JSON array of {"jobId","candidateId","score":0-100,"reason":"one short sentence"} for pairs scoring 60 or more only, at most 3 candidates per job. Score on skills overlap, experience, location fit and salary fit.
+Jobs: ${JSON.stringify(jobs.map(j=>({id:j.id,title:j.title,skills:j.skills,location:j.location,salary:j.salary,seniority:j.seniority})))}
+Candidates: ${JSON.stringify(cs.map(candBrief))}`);
+ let n=0;for(const m of(Array.isArray(r)?r:[])){if(!S.jobs[m.jobId]||!S.cands[m.candidateId])continue;n++;const id='m'+m.jobId+'_'+m.candidateId;if(S.matches[id]&&S.matches[id].by==='rec')continue;save('matches',id,{id,jobId:m.jobId,candId:m.candidateId,score:+m.score||0,reasons:[m.reason],by:'mi',at:Date.now()})}
+ if(n)log('orch','Handoff MI → Recruitment',n+' candidate matches sent for review');return n+' matches ≥ 60'};
+
+/* ---------- Business Development ---------- */
+const sigTitles=c=>(c.signals||[]).map(i=>S.jobs[i]).filter(Boolean);
+H['bd.plan']=async()=>{const s=set(),cl=vals(S.clients).filter(c=>!c.demo),now=Date.now();let k=0;
+ const replies=cl.some(c=>c.stage==='Contacted'&&(c.contacts||[]).some(x=>isEmail(x.email)));
+ const res=cl.filter(c=>!c.research&&!['Won','Lost'].includes(c.stage)).sort((a,b)=>(b.signals||[]).length-(a.signals||[]).length).slice(0,3);
+ const out=cl.filter(c=>c.research&&c.stage==='Prospect'&&!c.lastOutreach&&c.priority!=='low'&&!pendingFor(c.id)).slice(0,3);
+ const fu=cl.filter(c=>c.stage==='Contacted'&&c.nextFollowUp&&c.nextFollowUp<=now&&(c.followUps||0)<s.maxFollowUps&&!pendingFor(c.id));
+ const add=[];if(replies)add.push(['bd.replies',{},'Check inbox for client replies']);
+ cl.filter(c=>c.stage==='Interested'&&!c.brief).slice(0,3).forEach(c=>add.push(['bd.brief',{clientId:c.id},'Call brief: '+c.name]));
+ res.forEach(c=>add.push(['bd.research',{clientId:c.id},'Research '+c.name]));
+ out.forEach(c=>add.push(['bd.outreach',{clientId:c.id},'Draft outreach: '+c.name]));
+ fu.forEach(c=>add.push(['bd.outreach',{clientId:c.id,followUp:true},'Draft follow-up: '+c.name]));
+ add.reverse().forEach(a=>{k++;enqueue('bd',a[0],a[1],a[2],true)});return k?k+' tasks planned':'no BD work due'};
+const pendingFor=cid=>vals(S.approvals).some(a=>a.clientId===cid&&a.status==='pending');
+H['bd.research']=async({clientId})=>{const c=S.clients[clientId];if(!c)return 'client removed';if(c.demo)return 'demo client: skipped';const s=set();
+ const r=await ask(`You are the Business Development Manager of ${s.agency}, an agency offering ${s.services}. Research the company "${c.name}" using public information only.
+Their current public job postings: ${JSON.stringify(sigTitles(c).map(j=>j.title+' — '+j.location))}.
+Return JSON: {"website":"https url or empty","industry":"","size":"employee range if known","summary":"2 sentences on the business","techStack":["..."],"hiringActivity":"what and how much they are hiring","expansion":"funding, new offices, product launches, or empty","decisionMakers":[{"role":"e.g. Head of Talent Acquisition, CTO, Engineering Manager","name":"only if publicly listed on their own site or in press, else empty","source":"https url where listed, else empty"}],"priority":"high|medium|low","estValue":estimated annual placement fees in USD as a number (assume ${s.feePct}% of first-year salary for likely roles),"angle":"the most relevant way ${s.agency} can help them, one sentence","risks":"anything that lowers the opportunity","sources":[{"title":"","url":"https://..."}]}
+Do not invent email addresses or phone numbers.`,{web:true});
+ await upd('clients',clientId,{research:{...r,at:Date.now()},priority:['high','medium','low'].includes(r?.priority)?r.priority:'medium',value:+r?.estValue||c.value||0,website:safeUrl(r?.website)||c.website||''});
+ const c2=S.clients[clientId];if(r?.priority!=='low'&&c2.stage==='Prospect'&&!c2.lastOutreach&&!pendingFor(clientId)){log('orch','Handoff research → outreach',c.name);enqueue('bd','bd.outreach',{clientId},'Draft outreach: '+c.name,true)}
+ return `${r?.priority||'medium'} priority, est. ${money(r?.estValue)}`};
+H['bd.outreach']=async({clientId,followUp})=>{const c=S.clients[clientId],s=set();if(!c)return 'client removed';if(c.demo)return 'demo client: skipped';
+ if(pendingFor(clientId))return 'already awaiting approval';
+ if(!followUp&&c.lastOutreach&&Date.now()-c.lastOutreach<s.cooldownDays*864e5)return 'skipped: contacted within cooldown';
+ if(['Won','Lost'].includes(c.stage))return 'skipped: closed';
+ const ct=(c.contacts||[]).find(x=>isEmail(x.email))||(c.contacts||[])[0]||{};
+ const r=await ask(`Write a ${followUp?'short, polite follow-up to an earlier introduction email':'personalised first introduction email'} from ${s.sender||'the founder'} at ${s.agency} (${s.services}) to ${ct.name||'the hiring decision-maker'}${ct.role?' ('+ct.role+')':''} at ${c.name}.
+Context: ${JSON.stringify({hiringFor:sigTitles(c).slice(0,6).map(j=>j.title),stack:c.research?.techStack,summary:c.research?.summary,angle:c.research?.angle,expansion:c.research?.expansion,notes:c.notes})}
+Rules: under ${followUp?80:140} words, plain text, specific to their hiring, no invented statistics, clients or credentials, one clear ask (a 15-minute call), end with a one-line note that they can reply "no thanks" to stop hearing from us${s.signature?', then this signature:\n'+s.signature:''}.
+Return JSON {"subject":"","body":""}.`);
+ const id='a'+uid();await save('approvals',id,{id,type:'email',label:followUp?'Follow-up email':'Intro outreach email',agent:'bd',clientId,to:ct.email||'',toName:ct.name||ct.role||'',subject:r?.subject||'',body:r?.body||'',followUp:!!followUp,status:'pending',created:Date.now()});
+ log('bd','Awaiting approval',(followUp?'Follow-up':'Outreach')+' to '+c.name+(ct.email?'':' (needs a recipient email)'));return 'queued for approval'};
+H['bd.brief']=async({clientId})=>{const c=S.clients[clientId],s=set();if(!c)return 'client removed';if(c.demo)return 'demo client: brief is scripted';
+ const r=await ask(`You are the Business Development Manager of ${s.agency} (${s.services}). Prepare the owner for a first call with ${c.name}.
+What we know: ${JSON.stringify({openRoles:sigTitles(c).slice(0,10).map(j=>j.title+' — '+j.location+(j.salary?' — '+j.salary:'')),research:c.research&&{summary:c.research.summary,stack:c.research.techStack,hiring:c.research.hiringActivity,expansion:c.research.expansion,angle:c.research.angle},notes:c.notes})}
+Return JSON {"summary":"2 sentences: who they are and why they need help now","needs":["their likely hiring needs"],"questions":["5 sharp discovery questions"],"pitch":"how to position ${s.agency}, 2 sentences","pricing":"suggested model, e.g. ${s.feePct}% contingency for permanent, hourly markup for contract","risks":"objections to expect"}. Do not invent facts.`);
+ await upd('clients',clientId,{brief:{...r,at:Date.now()}});log('bd','Call brief ready',c.name);return 'brief ready'};
+H['bd.replies']=async()=>{let n=0;for(const c of vals(S.clients).filter(c=>c.stage==='Contacted'&&!c.demo)){const em=(c.contacts||[]).map(x=>x.email).filter(isEmail);if(!em.length)continue;
+ const p=await tool('Gmail','search_threads',{query:'('+em.map(e=>'from:'+e).join(' OR ')+') newer_than:30d',pageSize:5,view:'THREAD_VIEW_METADATA_ONLY'});const th=p?.threads||[];
+ if(th.length){n++;await upd('clients',c.id,{stage:'Interested',history:[...(c.history||[]),{t:Date.now(),stage:'Interested',note:'Reply received'}]});log('bd','Response received',c.name+' replied — moved to Interested')}}
+ return n+' replies found'};
+
+/* ---------- Recruitment ---------- */
+H['rec.plan']=async()=>{const reqs=vals(S.jobs).filter(j=>j.isReq&&j.status!=='closed'&&!j.demo),cs=activeCands();if(!cs.length)return 'no candidates in database yet';let k=0;
+ reqs.filter(j=>!j.matchedAt||Date.now()-j.matchedAt>864e5||j.matchedCount!==cs.length).reverse().forEach(j=>{k++;enqueue('rec','rec.match',{jobId:j.id},'Match & rank for '+j.title,true)});return k?k+' requirements to rank':'all requirements up to date'};
+H['rec.match']=async({jobId})=>{const j=S.jobs[jobId],s=set();if(!j)return 'job removed';if(j.demo)return 'demo role: rankings are scripted';const cs=activeCands();if(!cs.length)return 'no candidates';let total=0,sl=0,analysis=null;
+ for(let i=0;i<cs.length;i+=12){const batch=cs.slice(i,i+12);
+  const r=await ask(`You are the Recruitment Agent. Evaluate each candidate against this job requirement.
+Job: ${JSON.stringify({title:j.title,company:j.company,location:j.location,salary:j.salary||j.budget,skills:j.skills,minYears:j.minYears,description:String(j.summary||j.description||'').slice(0,1500)})}
+Candidates (contact details removed): ${JSON.stringify(batch.map(candBrief))}
+Score each 0-100 with this weighting: skills 40, experience 20, location 15, availability 15, expected salary 10.
+Return JSON {"jobSkills":{"technical":[..],"nonTechnical":[..]},"results":[{"id":"candidate id","score":n,"parts":{"skills":0-40,"experience":0-20,"location":0-15,"availability":0-15,"salary":0-10},"reasons":["up to 3 strengths"],"gaps":["up to 3 gaps"],"summary":"2-sentence submission-ready summary without contact details"}]}`);
+  if(r?.jobSkills)analysis=r.jobSkills;
+  for(const x of(r?.results||[])){const c=S.cands[x.id];if(!c)continue;total++;const id='m'+jobId+'_'+x.id;await save('matches',id,{id,jobId,candId:x.id,score:+x.score||0,parts:x.parts||{},reasons:x.reasons||[],gaps:x.gaps||[],summary:x.summary||'',by:'rec',at:Date.now()});
+   if(x.score>=s.matchThreshold&&CST.indexOf(c.stage)<CST.indexOf('Shortlisted')){sl++;await upd('cands',c.id,{stage:'Shortlisted',history:[...(c.history||[]),{t:Date.now(),stage:'Shortlisted',note:'Auto-shortlisted for '+j.title+' ('+x.score+')'}]})}}}
+ await upd('jobs',jobId,{matchedAt:Date.now(),matchedCount:cs.length,...(analysis?{analysis}:{})});
+ if(sl)log('rec','Shortlisted',sl+' candidate(s) for '+j.title+' — ready for your review');return `${total} scored, ${sl} shortlisted`};
+
+/* ---------- Reporting ---------- */
+function metrics(from,to){const inR=t=>t>=from&&t<to,cl=vals(S.clients),cs=vals(S.cands),jobs=vals(S.jobs),ap=vals(S.approvals),mt=vals(S.matches);
+ const hist=(list,st)=>list.filter(x=>(x.history||[]).some(h=>h.stage===st&&inR(h.t))).length;
+ const logs=Object.entries(S.logs).flatMap(([,e])=>e).filter(e=>inR(e.t));
+ const reqs=jobs.filter(j=>j.isReq&&j.status!=='closed');
+ const reqValue=reqs.reduce((a,j)=>a+estFee(j),0);
+ return{newClients:cl.filter(c=>inR(c.created)).length,newClientNames:cl.filter(c=>inR(c.created)).slice(0,8).map(c=>c.name),
+  outreachSent:ap.filter(a=>a.type==='email'&&a.status==='sent'&&inR(a.decided)).length,outreachPending:ap.filter(a=>a.type==='email'&&a.status==='pending').length,
+  responses:logs.filter(e=>e.action==='Response received').length,meetings:hist(cl,'Meetings Scheduled'),requirementsReceived:hist(cl,'Requirements Received')+jobs.filter(j=>j.isReq&&inR(j.reqAt)).length,
+  jobsFound:jobs.filter(j=>inR(j.found)).length,jobsByCategory:CATS.map(c=>[c,jobs.filter(j=>inR(j.found)&&j.category===c).length]).filter(x=>x[1]),
+  candidatesAdded:cs.filter(c=>inR(c.created)).length,shortlisted:hist(cs,'Shortlisted'),interviews:hist(cs,'Interviewing'),offers:hist(cs,'Offered'),placements:hist(cs,'Placed'),
+  matchesMade:mt.filter(m=>inR(m.at)).length,topMatches:mt.filter(m=>inR(m.at)).sort((a,b)=>b.score-a.score).slice(0,5).map(m=>({candidate:S.cands[m.candId]?.name,job:S.jobs[m.jobId]?.title,score:m.score})),
+  recruitmentPipeline:Object.fromEntries(CST.map(s=>[s,cs.filter(c=>c.stage===s).length])),bdPipeline:Object.fromEntries(BST.map(s=>[s,cl.filter(c=>c.stage===s).length])),
+  pipelineValue:cl.filter(c=>!['Lost'].includes(c.stage)).reduce((a,c)=>a+(+c.value||0),0),openRequirementValue:reqValue,
+  followUpsDue:cl.filter(c=>c.nextFollowUp&&c.nextFollowUp<to&&c.stage==='Contacted').map(c=>c.name),pendingApprovals:ap.filter(a=>a.status==='pending').length,
+  failedTasks:vals(S.tasks).filter(t=>t.status==='failed'&&inR(t.finished||t.created)).map(t=>t.label),
+  highPriorityClients:cl.filter(c=>c.priority==='high'&&!['Won','Lost'].includes(c.stage)).slice(0,6).map(c=>c.name),urgentRequirements:reqs.filter(j=>j.urgency==='urgent').map(j=>j.title+' @ '+(j.company||''))}}
+function estFee(j){const n=String(j.salary||j.budget||'').match(/\d[\d,.]*/g);if(!n)return 0;let v=n.map(x=>parseFloat(x.replace(/,/g,''))).filter(Boolean);let m=v.reduce((a,b)=>a+b,0)/v.length;if(/hour|hr/i.test(j.salary||''))m*=2000;if(m<1000)m*=1000;return Math.round(m*set().feePct/100*(+j.openings||1))}
+async function makeReport(type){const now=new Date(),to=Date.now(),from=type==='weekly'?startOfDay(now)-6*864e5:startOfDay(now),m=metrics(from,to);let ai=null;
+ try{ai=await ask(`You are the Executive Reporting agent for ${set().agency}, an AI-run IT recruitment agency. Write the ${type} executive summary for the owner from these metrics (period ${fmtD(from)} to ${fmtD(to)}): ${JSON.stringify(m)}
+Return JSON {"headline":"one sentence with the single most important finding","sections":["1. New potential clients","2. Client outreach and responses","3. Meetings and business opportunities","4. New job opportunities","5. Candidates sourced and shortlisted","6. Candidate-to-job matching","7. Recruitment pipeline status","8. Revenue opportunities and estimated value","9. Pending follow-ups and critical actions","10. Recommendations and priorities for the next working day"] each replaced by 1-3 plain sentences grounded in the numbers (say plainly when something is zero),"bottlenecks":["..."],"risks":["..."],"priorities":["top 3 actions for tomorrow"]}. Never invent numbers.`)}catch(e){log('rep','Narrative skipped',errMsg(e))}
+ const id=dayKey()+'-'+type;await save('reports',id,{id,type,day:dayKey(),from,to,created:Date.now(),metrics:m,ai});return `${type} report ready`}
+H['rep.daily']=()=>makeReport('daily');H['rep.weekly']=()=>makeReport('weekly');
+H['orch.cycle']=async()=>{fullCycle('scheduled');return 'cycle dispatched'};
+
+/* ---------- approvals ---------- */
+async function decide(id,how){if(WEB&&S.approvals[id]&&!S.approvals[id].demo)S.approvals[id]={...S.approvals[id],demo:true};const a=S.approvals[id];if(!a||a.status!=='pending')return;const e=edits[id]||{},to=(e.to??a.to).trim(),subject=e.subject??a.subject,body=e.body??a.body,s=set();
+ if((a.demo||WEB)&&how!=='reject'){await upd('approvals',id,{status:'sent',decided:Date.now(),to,subject,body,demoSent:true});delete edits[id];const c=S.clients[a.clientId];if(c&&a.type==='email'&&c.stage==='Prospect')await upd('clients',c.id,{stage:'Contacted',lastOutreach:Date.now(),nextFollowUp:Date.now()+s.followUpDays*864e5,history:[...(c.history||[]),{t:Date.now(),stage:'Contacted'}]});log('orch','Approved & sent','Demo: '+a.label+' marked sent. Nothing was emailed.',true);return toast('Demo: marked as sent. Nothing was actually emailed.')}
+ if(how==='reject'){await upd('approvals',id,{status:'rejected',decided:Date.now(),to,subject,body});log('orch','Rejected by owner',a.label+' — '+(S.clients[a.clientId]?.name||''));delete edits[id];return toast('Rejected')}
+ if(!isEmail(to))return toast('Add a valid recipient email first');
+ const recent=vals(S.approvals).find(x=>x.id!==id&&x.status==='sent'&&x.to===to&&x.type===a.type&&!a.followUp&&Date.now()-x.decided<s.cooldownDays*864e5);
+ if(recent&&a.type==='email')return toast('Blocked: '+to+' was already emailed '+ago(recent.decided)+' (cooldown '+s.cooldownDays+'d)');
+ if(a.type==='submission'){const c=S.cands[a.candId];if(!c||c.basis!=='Consent')return toast('Blocked: candidate has not consented to client submission')}
+ const btns=document.querySelectorAll('[data-id="'+id+'"]');btns.forEach(b=>b.disabled=true);
+ try{const p=await tool('Gmail',how==='draft'?'create_draft':'send_message',{to:[to],subject,body});
+  await upd('approvals',id,{status:how==='draft'?'drafted':'sent',decided:Date.now(),to,subject,body,gmailId:p?.id||'',error:''});delete edits[id];
+  if(a.type==='email'&&a.clientId&&how==='send'){const c=S.clients[a.clientId];if(c){const ch={lastOutreach:Date.now(),nextFollowUp:Date.now()+s.followUpDays*864e5,followUps:(c.followUps||0)+(a.followUp?1:0),touches:[...(c.touches||[]),{t:Date.now(),what:a.label,to}]};if(!(c.contacts||[]).some(x=>x.email===to))ch.contacts=[...(c.contacts||[]),{name:a.toName||'',role:'',email:to}];if(c.stage==='Prospect'){ch.stage='Contacted';ch.history=[...(c.history||[]),{t:Date.now(),stage:'Contacted'}]}await upd('clients',c.id,ch)}}
+  if(a.type==='submission'&&how==='send'){const c=S.cands[a.candId];if(c)await upd('cands',c.id,{submissions:[...(c.submissions||[]),{jobId:a.jobId,t:Date.now()}]})}
+  log('orch',how==='draft'?'Saved to Gmail drafts':'Approved & sent',a.label+' → '+to);toast(how==='draft'?'Saved to your Gmail drafts':'Sent')}
+ catch(err){await upd('approvals',id,{error:errMsg(err)});log('orch','Send failed',a.label+': '+errMsg(err));toast('Gmail refused: '+errMsg(err));btns.forEach(b=>b.disabled=false)}}
+async function draftSubmission(jobId,candId){if(WEB)return enqueue();const j=S.jobs[jobId],c=S.cands[candId],m=S.matches['m'+jobId+'_'+candId],s=set();if(!j||!c)return;
+ if(c.basis!=='Consent')return toast('This candidate has not consented to being submitted to clients');if(j.demo||c.demo)return toast('Demo data: the submission step is shown in the demo itself');
+ if(vals(S.approvals).some(a=>a.type==='submission'&&a.candId===candId&&a.jobId===jobId&&['pending','sent'].includes(a.status)))return toast('Already submitted or awaiting approval');
+ const cl=S.clients[j.clientId],ct=(cl?.contacts||[]).find(x=>isEmail(x.email))||{};toast('Recruitment agent is drafting the submission…');
+ try{const r=await ask(`Write a candidate submission email from ${s.sender||'the recruitment team'} at ${s.agency} to ${ct.name||'the hiring manager'} at ${j.company||cl?.name||'the client'} for the role "${j.title}". Candidate: ${JSON.stringify({firstName:String(c.name||'').split(' ')[0],...candBrief(c)})}. Match analysis: ${JSON.stringify(m?{score:m.score,reasons:m.reasons,gaps:m.gaps,summary:m.summary}:{})}.
+Plain text, under 170 words, bullet-style lines allowed with "- ", first name only, no candidate contact details, honest about gaps, ask whether they would like to interview.${s.signature?' End with this signature:\n'+s.signature:''} Return JSON {"subject":"","body":""}.`);
+  const id='a'+uid();await save('approvals',id,{id,type:'submission',label:'Candidate submission',agent:'rec',clientId:j.clientId||'',jobId,candId,to:ct.email||'',toName:ct.name||'',subject:r?.subject||'',body:r?.body||'',status:'pending',created:Date.now()});log('rec','Awaiting approval','Submission of '+c.name+' for '+j.title);location.hash='approvals'}catch(e){toast('Drafting failed: '+errMsg(e))}}
+
+/* ---------- demo mode: fictional data only, never contacts anyone ---------- */
+let demo=null;const WEB=!!window.WEB_DEMO;
+const D=(o)=>({...o,demo:true});
+const DEMO_CO=[
+ {k:'nw',name:'Northwind Robotics',ind:'Warehouse robotics',size:'200-500',sum:'Builds autonomous picking robots for e-commerce warehouses and is moving its fleet software onto LLM-driven planning.',stack:['Python','ROS 2','AWS','PyTorch','Kubernetes'],hire:'6 open engineering roles, 3 of them in AI',exp:'Raised a Series B this quarter and opened a second R&D site',dm:['VP Engineering','Head of Talent'],pri:'high',val:126000,angle:'Fill its new agentic AI team fast with pre-vetted LLM engineers',contact:{name:'Maya Lin',role:'VP Engineering',email:'maya.lin@northwind-demo.example'}},
+ {k:'bp',name:'Bluepeak Health',ind:'Digital health',size:'500-1000',sum:'Runs a telehealth platform for clinics and is modernising its data stack.',stack:['Azure','Databricks','Python','dbt'],hire:'4 data and cloud roles',exp:'Expanding into two new states',dm:['CTO','Director of Data'],pri:'high',val:88000,angle:'Contract-to-hire data engineers who know healthcare compliance',contact:{name:'Arun Mehta',role:'CTO',email:'arun.mehta@bluepeak-demo.example'}},
+ {k:'ks',name:'Kestrel Logistics',ind:'Freight software',size:'100-200',sum:'Sells route-optimisation software to mid-size freight carriers.',stack:['Java','Spring','GCP','Kafka'],hire:'3 backend and DevOps roles',exp:'',dm:['Engineering Manager'],pri:'medium',val:54000,angle:'Senior Java and SRE contractors for a platform migration',contact:{name:'Sam Ortiz',role:'Engineering Manager',email:'sam.ortiz@kestrel-demo.example'}},
+ {k:'lf',name:'Lumen Fintech',ind:'Payments',size:'50-100',sum:'Early-stage payments API start-up.',stack:['Go','AWS','Postgres'],hire:'2 roles',exp:'Seed funded',dm:['Co-founder & CTO'],pri:'low',val:30000,angle:'First security engineer hire',contact:null}];
+const DEMO_JOBS=[['nw','Senior Agentic AI Engineer','Boston, MA (hybrid)','USD 185,000 - 215,000 per year',['Python','LangGraph','LLM agents','AWS','RAG'],'AI / Agentic AI','high'],['nw','Forward Deployed Engineer','Remote','USD 160,000 - 190,000 per year',['Python','APIs','Customer-facing','LLMs'],'Forward Deployed','high'],['nw','ML Platform Engineer','Boston, MA','USD 170,000 - 200,000 per year',['Kubernetes','MLOps','PyTorch'],'AI / Agentic AI','medium'],['bp','Senior Data Engineer','Remote','USD 150,000 - 175,000 per year',['Databricks','Spark','dbt','Azure'],'Data Engineering','high'],['bp','Azure Cloud Engineer','Denver, CO','USD 140,000 - 165,000 per year',['Azure','Terraform','AKS'],'AWS / Azure','medium'],['ks','Senior Java Developer','Chicago, IL','$75 - $90 per hour',['Java','Spring Boot','Kafka'],'Python / Java','medium'],['ks','Site Reliability Engineer','Remote','USD 145,000 - 170,000 per year',['GCP','Kubernetes','Prometheus'],'Cybersecurity & SRE','medium'],['lf','Security Engineer','New York, NY','USD 160,000 - 180,000 per year',['AppSec','Go','AWS IAM'],'Cybersecurity & SRE','low']];
+const DEMO_CANDS=[['Priya Raman','Senior ML Engineer',8,'Boston, MA',true,'2 weeks','$200k',['Python','LangGraph','LLM agents','RAG','AWS','PyTorch'],'Built a multi-agent support system serving 2M users; strong on evaluation and guardrails.'],
+ ['Daniel Okafor','AI Engineer',5,'Remote (Atlanta)',true,'Immediate','$175k',['Python','LangChain','RAG','GCP','FastAPI'],'Shipped RAG search and agent workflows at a logistics SaaS company.'],
+ ['Sofia Marques','Staff Software Engineer',11,'Boston, MA',false,'1 month','$230k',['Python','Distributed systems','AWS','LLMs'],'Platform lead with recent LLM tooling work; above budget.'],
+ ['Wei Zhang','Data Engineer',6,'Remote (Austin)',true,'2 weeks','$160k',['Databricks','Spark','dbt','Azure','Python'],'Healthcare data pipelines under HIPAA.'],
+ ['Hannah Becker','DevOps Engineer',7,'Chicago, IL',true,'Immediate','$85/hr',['Kubernetes','Terraform','GCP','Java'],'Migrated three monoliths to GKE.'],
+ ['Rahul Iyer','Junior Python Developer',2,'Remote',true,'Immediate','$110k',['Python','Django','SQL'],'Strong fundamentals, little AI experience.']];
+const DEMO_SCORES=[[93,{skills:38,experience:18,location:15,availability:13,salary:9},['Has built production multi-agent systems with LangGraph','Same city, hybrid works','Within budget'],['No robotics domain experience']],
+ [84,{skills:35,experience:15,location:12,availability:15,salary:7},['Hands-on RAG and agent workflows','Available now'],['Remote only; client prefers hybrid']],
+ [71,{skills:30,experience:20,location:15,availability:10,salary:2},['Very senior, strong systems design'],['Salary well above the budget','Less hands-on agent work']],
+ [48,{skills:16,experience:12,location:10,availability:13,salary:7},['Strong Python and data skills'],['No LLM or agent experience']],
+ [34,{skills:10,experience:14,location:5,availability:15,salary:0},['Solid infrastructure background'],['Not an AI engineer']],
+ [29,{skills:12,experience:2,location:10,availability:15,salary:9},['Good Python basics'],['Too junior for a senior role']]];
+const DEMO_STEPS=[
+ ['mi','Market Intel scans the job boards',async t=>{DEMO_JOBS.forEach(([k,ti,loc,sal,sk,cat,pri],i)=>{const co=DEMO_CO.find(c=>c.k===k);save('jobs','jdemo'+i,D({id:'jdemo'+i,source:'Demo',title:ti,company:co.name,location:loc,salary:sal,url:'',posted:t,found:t,summary:'Fictional demo listing.',employerType:'Direct Hire',skills:sk,category:cat,seniority:'Senior',priority:pri,status:'new',isReq:false,role:ti}))});log('mi','Completed','Demo scan: 8 new roles at 4 companies, 3 duplicates skipped',true)}],
+ ['orch','Orchestrator hands the hiring companies to Business Dev',async t=>{DEMO_CO.forEach(co=>save('clients','cdemo'+co.k,D({id:'cdemo'+co.k,name:co.name,stage:'Prospect',source:'Market Intelligence',created:t,signals:DEMO_JOBS.map((j,i)=>j[0]===co.k?'jdemo'+i:null).filter(Boolean),contacts:[],notes:'',value:0,priority:'',history:[{t,stage:'Prospect'}]})));log('orch','Handoff MI → BD','4 new prospect companies (demo)',true)}],
+ ['bd','Business Dev researches each prospect',async t=>{DEMO_CO.forEach(co=>upd('clients','cdemo'+co.k,{research:{industry:co.ind,size:co.size,summary:co.sum,techStack:co.stack,hiringActivity:co.hire,expansion:co.exp,decisionMakers:co.dm.map(r=>({role:r,name:'',source:''})),angle:co.angle,risks:'',sources:[],at:t},priority:co.pri,value:co.val}));log('bd','Completed','Demo research: 2 high, 1 medium, 1 low priority. Est. pipeline $298,000',true)}],
+ ['you','You add decision-maker contacts',async t=>{DEMO_CO.filter(c=>c.contact).forEach(co=>upd('clients','cdemo'+co.k,{contacts:[co.contact]}));log('owner','Contact added','3 demo contacts (example.com addresses, never emailed)',true)}],
+ ['bd','Business Dev drafts personal intro emails',async t=>{DEMO_CO.filter(c=>c.contact).forEach(co=>{const roles=DEMO_JOBS.filter(j=>j[0]===co.k).map(j=>j[1]);save('approvals','ademo'+co.k,D({id:'ademo'+co.k,type:'email',label:'Intro outreach email',agent:'bd',clientId:'cdemo'+co.k,to:co.contact.email,toName:co.contact.name,subject:`${roles[0]} hires at ${co.name}`,body:`Hi ${co.contact.name.split(' ')[0]},\n\nI noticed ${co.name} is hiring for ${roles.join(', ')}. ${co.exp?co.exp+', so I imagine the team is moving fast.':''}\n\nStrandwell specialises in ${co.stack.slice(0,2).join(' and ')} talent. ${co.angle}. We typically share a shortlist of three vetted engineers within five working days.\n\nWould a 15-minute call next week be useful?\n\nIf this isn't relevant, just reply "no thanks" and I won't follow up.\n\nBest,\nUday\nStrandwell`,status:'pending',created:t}))});log('bd','Awaiting approval','3 demo intro emails drafted',true)}],
+ ['you','You approve and send (demo: nothing is really sent)',async t=>{for(const k of['nw','bp']){const co=DEMO_CO.find(c=>c.k===k);await upd('approvals','ademo'+k,{status:'sent',decided:t,demoSent:true});const c=S.clients['cdemo'+k];await upd('clients',c.id,{stage:'Contacted',lastOutreach:t,nextFollowUp:t+5*864e5,history:[...c.history,{t,stage:'Contacted'}],touches:[{t,what:'Intro outreach email',to:co.contact.email}]})}log('orch','Approved & sent','2 demo emails marked sent (not actually emailed). Kestrel left for you to try.',true)}],
+ ['bd','Business Dev spots a reply and follows up',async t=>{const c=S.clients.cdemonw;await upd('clients',c.id,{stage:'Interested',history:[...c.history,{t,stage:'Interested',note:'Reply received'}]});log('bd','Response received','Northwind Robotics replied: "Yes, let\'s talk Thursday" (demo)',true)}],
+ ['bd','Business Dev writes a call brief',async t=>{await upd('clients','cdemonw',{brief:{summary:'Northwind is scaling a new agentic AI team after its Series B and needs senior LLM engineers quickly.',needs:['1 Senior Agentic AI Engineer (urgent)','1 Forward Deployed Engineer','ML platform help later'],questions:['How soon must the first hire start?','Hybrid in Boston, or is remote OK?','Who interviews, and how many rounds?','What budget range is approved?','Have other agencies been briefed?'],pitch:'Specialist AI network with a five-day shortlist; we pre-test agent-building skills.',pricing:'18% contingency on first-year salary; offer 15% for two or more roles.',risks:'They may try to hire directly from LinkedIn first.',at:t}});log('bd','Call brief ready','Northwind Robotics (demo)',true)}],
+ ['you','You hold the call and log the requirement',async t=>{const c=S.clients.cdemonw;await upd('clients',c.id,{stage:'Requirements Received',history:[...c.history,{t,stage:'Meetings Scheduled'},{t,stage:'Requirements Received'}]});await upd('jobs','jdemo0',{isReq:true,status:'open',clientId:'cdemonw',reqAt:t,urgency:'urgent',openings:1,budget:'USD 185,000 - 215,000 per year',description:'Build LLM agents that plan warehouse robot tasks. Python, LangGraph, RAG, AWS. Hybrid Boston.'});log('owner','Stage change','Northwind Robotics → Requirements Received (demo)',true)}],
+ ['orch','Orchestrator passes the requirement to Recruitment',async t=>{log('orch','Handoff BD → Recruitment','Requirement confirmed: Senior Agentic AI Engineer @ Northwind Robotics (demo)',true)}],
+ ['rec','Recruitment ranks and shortlists candidates',async t=>{DEMO_CANDS.forEach(([name,title,years,loc,remote,av,sal,sk,sum],i)=>{const sc=DEMO_SCORES[i],stage=sc[0]>=70?'Shortlisted':'Identified';save('cands','kdemo'+i,D({id:'kdemo'+i,name:name+' (demo)',title,years,location:loc,remoteOk:remote,availability:av,salary:sal,skills:sk,summary:sum,source:'Demo data',basis:'Consent',email:'',phone:'',stage,created:t,history:[{t,stage:'Identified'},...(stage==='Shortlisted'?[{t,stage,note:'Auto-shortlisted ('+sc[0]+')'}]:[])]}));save('matches','mjdemo0_kdemo'+i,D({id:'mjdemo0_kdemo'+i,jobId:'jdemo0',candId:'kdemo'+i,score:sc[0],parts:sc[1],reasons:sc[2],gaps:sc[3],summary:`${name.split(' ')[0]} is a ${title.toLowerCase()} with ${years} years' experience. ${sum}`,by:'rec',at:t}))});await upd('jobs','jdemo0',{matchedAt:t,matchedCount:6,analysis:{technical:['Python','LangGraph','LLM agents','RAG','AWS'],nonTechnical:['Client-facing communication','Ownership']}});log('rec','Shortlisted','3 of 6 demo candidates shortlisted for Senior Agentic AI Engineer',true)}],
+ ['you','You approve the submission to the client',async t=>{save('approvals','ademosub',D({id:'ademosub',type:'submission',label:'Candidate submission',agent:'rec',clientId:'cdemonw',jobId:'jdemo0',candId:'kdemo0',to:'maya.lin@northwind-demo.example',toName:'Maya Lin',subject:'Senior Agentic AI Engineer: Priya, 93% match',body:'Hi Maya,\n\nFor your Senior Agentic AI Engineer role, here is our strongest candidate:\n\n- Priya: Senior ML Engineer, 8 years\n- Built a multi-agent support system serving 2M users\n- Based in Boston, open to hybrid, available in 2 weeks\n- Gap: no robotics background yet\n\nWould you like to interview her this week?\n\nBest,\nUday\nStrandwell',status:'sent',created:t,decided:t,demoSent:true}));await upd('cands','kdemo0',{submissions:[{jobId:'jdemo0',t}],stage:'Interviewing',history:[...S.cands.kdemo0.history,{t,stage:'Interviewing'}]});log('orch','Approved & sent','Demo submission of Priya to Northwind (not actually emailed). Priya → Interviewing',true)}],
+ ['you','Interview, offer and placement',async t=>{const c=S.cands.kdemo3;await upd('cands','kdemo3',{stage:'Placed',history:[...c.history,{t,stage:'Placed',note:'Placed at Bluepeak Health (demo)'}]});const b=S.clients.cdemobp;await upd('clients',b.id,{stage:'Won',history:[...b.history,{t,stage:'Won'}]});log('owner','Stage change','Wei placed at Bluepeak Health; client marked Won (demo)',true)}],
+ ['rep','Reporting writes your evening summary',async t=>{const m=metrics(startOfDay(),Date.now()+1);await save('reports',dayKey()+'-demo',D({id:dayKey()+'-demo',type:'daily',day:dayKey(),from:startOfDay(),to:Date.now(),created:Date.now(),metrics:m,ai:{headline:'Demo day: Northwind Robotics went from cold prospect to an urgent requirement with a 93% match already interviewing.',sections:[`${m.newClients} new prospects found from live hiring signals; Northwind and Bluepeak are high priority.`,`${m.outreachSent} intro emails sent and 1 reply (Northwind). Kestrel's draft is waiting for your approval.`,`1 meeting held and 1 requirement received: Senior Agentic AI Engineer, marked urgent.`,`${m.jobsFound} new roles found, mostly AI and data.`,`${m.candidatesAdded} candidates sourced, 3 shortlisted.`,`Best match: Priya to Northwind at 93.`,`One candidate interviewing, one placed.`,`Estimated pipeline value ${money(m.pipelineValue)}.`,`Approve Kestrel's intro; Bluepeak follow-up due in 5 days; Lumen needs a contact.`,`Push Northwind for interview slots, send a second candidate (Daniel, 84), and find a security engineer for Lumen.`],bottlenecks:['Lumen Fintech has no decision-maker contact yet'],risks:['Priya is also interviewing elsewhere'],priorities:['Get Priya\'s interview booked','Approve the Kestrel intro email','Find a contact at Lumen Fintech']}}));log('rep','Completed','Demo daily summary ready',true)}]];
+async function playDemo(){if(demo)return;if(!db)return toast('Demo needs browser storage; allow site data for this page');demo={i:0};route='flow';location.hash='flow';try{log('orch','Demo started','Fictional data only. No emails, no connectors, no Claude calls.',true);
+ for(let i=0;i<DEMO_STEPS.length;i++){demo.i=i;render();const el=document.querySelector('.step[data-i="'+i+'"]');el?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});await new Promise(r=>setTimeout(r,1400));try{await DEMO_STEPS[i][2](Date.now())}catch(e){toast('Demo step failed: '+errMsg(e))}await new Promise(r=>setTimeout(r,500))}
+ demo=null;render();toast('Demo finished. Explore every tab, then clear the demo in Settings.')}catch(e){demo=null;render();toast('Demo stopped: '+errMsg(e))}}
+async function clearDemo(){for(const col of['jobs','clients','cands','matches','approvals','reports'])for(const [id,v] of Object.entries(S[col]))if(v.demo)await remove(col,id);for(const [d,es] of Object.entries(S.logs)){const keep=es.filter(e=>!e.demo);if(keep.length!==es.length){S.logs[d]=keep;await write('logs/'+d,{day:d,entries:keep})}}toast('Demo data removed');render()}
+
+/* ---------- scheduler (runs while a page is open; one tab holds a lease) ---------- */
+const tab='tab'+uid();let leader=false;
+async function tick(){if(WEB)return;const s=set();if(!db)return;try{const r=await db.doc('locks/scheduler').acquire({holder:tab,ttlMs:90000});leader=!!r.acquired}catch{leader=false}
+ if(!leader||!s.autopilot||!S.loaded.settings)return;const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),d=dayKey(),lr={...(s.lastRuns||{})};let fire=[];
+ for(const a of['mi','bd','rec','rep']){const sc=s.sched[a];if(!sc?.on)continue;for(const t of String(sc.times).split(',').map(x=>x.trim()).filter(Boolean)){const k=a+'@'+t;if(hm>=t&&lr[k]!==d){lr[k]=d;fire.push(a)}}}
+ const w=s.sched.weekly;if(w?.on&&now.getDay()===+w.day&&hm>=w.time&&lr.weekly!==d){lr.weekly=d;fire.push('weekly')}
+ if(!fire.length)return;await saveSettings({lastRuns:lr});for(const a of[...new Set(fire)]){if(a==='weekly')enqueue('rep','rep.weekly',{},'Weekly executive report');else runAgent(a,'scheduled')}}
+
+/* ---------- rendering ---------- */
+let rT=0,pendingRender=false;
+function schedule(){clearTimeout(rT);rT=setTimeout(()=>{render();const d=$('#drawer'),ae=document.activeElement;if(d.classList.contains('open')&&d.dataset.client&&!(d.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))clientDrawer(d.dataset.client,true)},150)}
+function render(){const ae=document.activeElement;if($('#view').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){pendingRender=true;return}pendingRender=false;
+ const s=set();$('#brand').innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M3 24c9 0 9-16 18-16h8" stroke="#3fd6c6"/><path d="M3 8c9 0 9 16 18 16h8" stroke="#fff"/></svg><div>'+esc(s.agency)+'<small>AI Recruitment Command Center</small></div>';
+ const pend=vals(S.approvals).filter(a=>a.status==='pending').length,fails=vals(S.tasks).filter(t=>t.status==='failed').length;
+ $('#nav').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}">${l}${k==='approvals'&&pend?`<span class="badge">${pend}</span>`:''}${k==='agents'&&fails?`<span class="badge">${fails}</span>`:''}</a>`).join('');
+ const q=vals(S.tasks).filter(t=>t.status==='queued').length;
+ $('#engine').innerHTML=`<div><span class="dot ${running?'run':fails?'err':'ok'}"></span><b>${running?'Working':'Idle'}</b></div><div style="margin-top:6px">${running?esc(running.label):'All agents idle'}</div><div style="margin-top:6px">${q} queued · Autopilot ${s.autopilot?'<b>on</b>':'off'}</div>`;
+ const v=R[route]||R.overview;$('#view').innerHTML=(WEB?`<div class="banner">Website demo. Everything here is fictional and stays in your browser. Nothing is ever emailed, and no real company or candidate is contacted.</div>`:'')+(S.err?`<div class="banner err">${esc(S.err)}</div>`:'')+(!db&&S.loaded.tried?`<div class="banner err">The shared database isn't reachable in this view, so nothing will be saved. Open the page on claude.ai while signed in.</div>`:'')+v()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},50));
+
+const kpi=(n,l,hot)=>`<div class="kpi ${hot?'hot':''}"><b>${n}</b><span>${l}</span></div>`;
+const bars=(rows,acc)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><i class="${acc?'acc':''}" style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join('')};
+const tag=(t,c='')=>t?`<span class="tag ${c}">${esc(t)}</span>`:'';
+const scoreEl=n=>`<span class="score ${n>=set().matchThreshold?'s-hi':n>=55?'s-mid':''}">${Math.round(n||0)}</span>`;
+const empty=(m,btn='')=>`<div class="empty">${m}${btn?'<div style="margin-top:12px">'+btn+'</div>':''}</div>`;
+const head=(t,sub,act='')=>`<div class="top"><div><h1>${t}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div><div class="row">${act}</div></div>`;
+
+function agentStats(a){const ts=vals(S.tasks).filter(t=>t.agent===a),today=startOfDay();const logs=Object.values(S.logs).flat().filter(e=>e.agent===a).sort((x,y)=>y.t-x.t);
+ const issues=[];ts.filter(t=>t.status==='failed').slice(0,4).forEach(t=>issues.push({txt:t.label+': '+t.error,retry:t.id}));
+ if(a==='bd'){const n=vals(S.clients).filter(c=>c.research&&!(c.contacts||[]).some(x=>isEmail(x.email))&&!['Won','Lost'].includes(c.stage)).length;if(n)issues.push({txt:n+' researched prospects have no contact email yet — add one in Clients & CRM'})}
+ if(a==='rec'){if(!vals(S.cands).length)issues.push({txt:'Candidate database is empty — add candidates so matching can run'});const r=vals(S.jobs).filter(j=>j.isReq&&j.status!=='closed').length;if(!r)issues.push({txt:'No open client requirements yet — convert a job or add one from a client'})}
+ if(a==='mi'&&!mcp)issues.push({txt:'Job-board connectors unavailable in this view'});
+ return{done:ts.filter(t=>t.status==='done').length,doneToday:ts.filter(t=>t.status==='done'&&t.finished>=today).length,prog:ts.filter(t=>['running','queued','retrying'].includes(t.status)),failed:ts.filter(t=>t.status==='failed').length,findings:logs.filter(e=>e.action!=='Failed').slice(0,4),issues,last:ts.reduce((m,t)=>Math.max(m,t.finished||0),0),cur:running?.agent===a?running:null}}
+function agentCard(a){const g=AG[a],st=agentStats(a),s=set(),sc=s.sched[a];const rate=st.done+st.failed?Math.round(st.done/(st.done+st.failed)*100):100;
+ return `<article class="agent"><header><div><h3>${g.n}</h3><div class="small muted">${st.cur?'<span class="dot run"></span>'+esc(st.cur.label):st.prog.length?'<span class="dot run"></span>'+st.prog.length+' queued':'<span class="dot ok"></span>Idle · last run '+ago(st.last)}</div></div>${a==='orch'?`<button class="sm pri" data-act="cycle">Run full cycle</button>`:`<button class="sm dark" data-act="run" data-a="${a}">Run now</button>`}</header>
+ <div class="body"><p class="small muted" style="margin:0">${g.d}</p>
+ <div class="mini"><div><b>${st.doneToday}</b><span>Done today</span></div><div><b>${st.prog.length}</b><span>In progress</span></div><div><b>${st.done}</b><span>Done total</span></div><div><b>${rate}%</b><span>Success rate</span></div></div>
+ <div><h3 class="small">Latest findings</h3><ul class="plain">${st.findings.map(e=>`<li><span class="muted tiny">${ago(e.t)}</span> ${esc(e.action)}: ${esc(e.detail)}</li>`).join('')||'<li class="muted">Nothing yet</li>'}</ul></div>
+ ${st.prog.length?`<div><h3 class="small">In progress</h3><ul class="plain">${st.prog.slice(0,4).map(t=>`<li>${esc(t.label)} ${tag(t.status)}</li>`).join('')}</ul></div>`:''}
+ <div><h3 class="small">Needs attention</h3><ul class="plain">${st.issues.map(i=>`<li>${esc(i.txt)} ${i.retry?`<button class="sm" data-act="retry" data-id="${i.retry}">Retry</button>`:''}</li>`).join('')||'<li class="muted">No issues</li>'}</ul></div>
+ ${sc?`<div class="tiny muted">Schedule: ${sc.on?esc(sc.times):'off'}${s.autopilot?'':' (autopilot off)'}</div>`:''}</div></article>`}
+
+const R={};
+const hasEmail=c=>(c.contacts||[]).some(x=>isEmail(x.email));
+const LANE={mi:'Market Intel agent',bd:'Business Dev agent',rec:'Recruitment agent',rep:'Reporting agent',orch:'Orchestrator',you:'You'};
+const lane=l=>`<span class="who lane-${l}">${LANE[l]}</span>`;
+const btnHtml=b=>b?(b[0].startsWith('#')?`<a class="btn sm ${b[2]?'pri':''}" href="${b[0]}">${b[1]}</a>`:`<button class="sm ${b[2]?'pri':'dark'}" data-act="${b[0]}" ${Object.entries(b[3]||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${b[1]}</button>`):'';
+function flowSteps(){const s=set(),cl=vals(S.clients),jobs=vals(S.jobs),cs=vals(S.cands),ap=vals(S.approvals);const ge=(c,st)=>c.stage!=='Lost'&&BST.indexOf(c.stage)>=BST.indexOf(st);
+ const needContact=cl.filter(c=>c.research&&!hasEmail(c)&&!['Won','Lost'].includes(c.stage)).length,pendEmail=ap.filter(a=>a.type==='email'&&a.status==='pending').length,pendSub=ap.filter(a=>a.type==='submission'&&a.status==='pending').length;
+ return[
+ {l:'mi',t:'Find companies that are hiring',d:'Scans Dice and Indeed for new AI, cloud, data, security and engineering roles, removes duplicates, and pulls out skills, salary and seniority.',n:jobs.filter(j=>!j.isReq).length,u:'jobs found',b:['run','Scan job boards',0,{a:'mi'}]},
+ {l:'orch',t:'Pass those companies to Business Development',d:'Companies hiring directly (not other agencies) become prospects in your CRM, with their open roles attached as hiring signals.',n:cl.length,u:'prospects',b:['#crm','Open CRM']},
+ {l:'bd',t:'Research each prospect',d:'Reads public sources: what the company does, its tech stack, how much it is hiring, funding or expansion news, and which roles make the buying decision (Head of Talent, CTO, Engineering Manager). Rates priority and estimates the fee value.',n:cl.filter(c=>c.research).length,u:'researched',b:['run','Run Business Dev now',0,{a:'bd'}]},
+ {l:'you',t:'Add the decision-maker\'s email',d:'The agent never guesses or scrapes personal email addresses. You add a business contact you are allowed to email, in the client\'s card.',n:needContact,u:'need a contact',you:needContact>0,b:['#crm','Add contacts']},
+ {l:'bd',t:'Draft a personal introduction email',d:'A short email that names the exact roles the company is hiring for and how Strandwell can help, with an opt-out line. It lands in your approval queue, never straight with the client.',n:pendEmail,u:'drafts waiting'},
+ {l:'you',t:'Approve and send from your Gmail',d:'Edit if you like, then send it or keep it as a Gmail draft. The client moves to Contacted and the agent sets a follow-up date.',n:cl.filter(c=>ge(c,'Contacted')).length,u:'clients contacted',you:pendEmail>0,b:['#approvals','Review approvals',1]},
+ {l:'bd',t:'Watch for replies, follow up if silent',d:`Checks your inbox for replies from contacted clients and moves them to Interested. If a client stays silent for ${s.followUpDays} days it drafts a polite follow-up (at most ${s.maxFollowUps}), again for your approval.`,n:cl.filter(c=>ge(c,'Interested')).length,u:'replied',b:['replies','Check inbox now']},
+ {l:'bd',t:'Brief you before the call',d:'For each interested client it writes a call brief: their likely hiring needs, questions to ask, how to position and price the service. You hold the call and mark the meeting in the client card.',n:cl.filter(c=>c.brief).length,u:'briefs ready'},
+ {l:'you',t:'Log the client\'s requirement',d:'When the client shares a role, add it to their card: title, skills, budget, urgency. The client moves to Requirements Received.',n:jobs.filter(j=>j.isReq).length,u:'requirements',b:['#crm','Open CRM']},
+ {l:'orch',t:'Pass the requirement to Recruitment',d:'Every confirmed requirement goes to the Recruitment agent at once, and is re-ranked whenever new candidates join the database.'},
+ {l:'rec',t:'Rank and shortlist candidates',d:`Scores every consented candidate out of 100 (skills 40, experience 20, location 15, availability 15, salary 10). Anyone at ${s.matchThreshold} or above is shortlisted with a ready-made summary.`,n:cs.filter(c=>CST.indexOf(c.stage)>=4).length,u:'shortlisted',b:['#matching','See rankings']},
+ {l:'you',t:'Approve the submission to the client',d:'Recruitment drafts the email presenting the candidate (first name only, no contact details) to the client contact Business Dev found. Nothing goes out until you approve.',n:pendSub,u:'waiting',you:pendSub>0,b:['#approvals','Review approvals',1]},
+ {l:'you',t:'Interviews, offer, placement',d:'Move candidates through Interviewing, Offered and Placed, and the client through Negotiation to Won, as it happens.',n:cs.filter(c=>c.stage==='Placed').length,u:'placed',b:['#pipeline','Open pipeline']},
+ {l:'rep',t:'Report to you every evening',d:'Collects everything the agents did and writes your daily summary: clients, outreach, replies, meetings, jobs, candidates, matches, pipeline value, follow-ups and tomorrow\'s priorities.',n:vals(S.reports).length,u:'reports',b:['#reports','Read reports']}]}
+R.flow=()=>{const steps=flowSteps(),hand=Object.values(S.logs).flat().filter(e=>/^Handoff/.test(e.action));const hc=k=>hand.filter(e=>e.action.includes(k)).length;
+ const hub=[['mi','#3fd6c6','Finds hiring companies and job openings'],['bd','#0a2150','Wins clients: research, outreach, replies, meetings'],['rec','#c98a00','Turns requirements into ranked shortlists'],['rep','#7d89a0','Tells you what happened and what to do next'],['you','#3fd6c6','Approve emails and submissions, take the calls']];
+ return head('How your agency runs','Four AI agents work like a small recruitment team, and the orchestrator passes work between them. Steps marked <b>You</b> are the only moments that need you; the highlighted ones need you now.',`<button class="pri" data-act="demo" ${demo?'disabled':''}>▶ Play demo</button>${WEB?'':'<button data-act="cycle">Run real cycle</button>'}`)
+ +`<div class="hub">${hub.map(([k,c,t])=>`<div class="card" style="--c:${c}">${lane(k)}<p>${t}</p></div>`).join('')}</div>`
+ +`<div class="panel" style="margin-bottom:22px"><h3>Handoffs the orchestrator has made</h3><div class="row small" style="gap:18px;margin-top:6px"><span><b>${hc('MI → BD')}</b> prospect batches to Business Dev</span><span><b>${hc('research → outreach')}</b> researched clients sent to outreach</span><span><b>${hc('BD → Recruitment')}</b> requirements to Recruitment</span><span><b>${hc('MI → Recruitment')}</b> candidate matches to Recruitment</span></div></div>`
+ +(demo?`<div class="banner" style="position:sticky;top:8px;z-index:5"><b>Demo running: step ${demo.i+1} of ${DEMO_STEPS.length}.</b> ${esc(DEMO_STEPS[demo.i][1])}. Fictional data; nothing is sent.</div>`:'')+`<div class="flow">${steps.map((x,i)=>`<div data-i="${i}" class="step ${demo&&demo.i===i?'live':x.you?'you':x.n>0?'done':''}"><div class="num">${i+1}</div><div class="sbox"><div>${lane(x.l)}<h3 style="display:inline">${x.t}</h3><p>${x.d}</p></div>${x.n!=null?`<div class="cnt"><b>${x.n}</b><span>${x.u}</span></div>`:'<div></div>'}${x.b?`<div class="acts">${btnHtml(x.b)}</div>`:''}</div></div>`).join('')}</div>`};
+function clientJourney(c){const ap=vals(S.approvals),st=BST.indexOf(c.stage),pend=pendFor(c.id),pendA=ap.find(a=>a.clientId===c.id&&a.status==='pending');
+ const steps=[['Found',1],['Researched',!!c.research],['Contact',hasEmail(c)],['Intro sent',!!c.lastOutreach||st>=1],['Replied',st>=2],['Meeting',st>=3],['Requirement',st>=4||vals(S.jobs).some(j=>j.isReq&&j.clientId===c.id)],['Shortlist sent',ap.some(a=>a.type==='submission'&&a.clientId===c.id&&a.status==='sent')],['Won',c.stage==='Won']];
+ let last=0;steps.forEach((x,i)=>{if(x[1])last=i});let cur=c.stage==='Lost'?-1:last+1>=steps.length?-1:last+1;if(cur>0&&!hasEmail(c)&&['Intro sent','Shortlist sent'].includes(steps[cur][0])&&!(steps[cur][0]==='Intro sent'&&!c.research))cur=2;if(cur===2&&!c.research)cur=1;let nx;
+ const fu=c.nextFollowUp?fmtD(c.nextFollowUp):'';
+ switch(steps[cur]?.[0]){
+ case'Researched':nx=['bd','Business Dev will research this company','It reads public sources for their stack, hiring and decision-makers. Runs automatically in the next BD cycle, or now:',['research','Research now',1,{id:c.id}]];break;
+ case'Contact':nx=['you','Add a decision-maker\'s email','Research suggests approaching: '+((c.research?.decisionMakers||[]).map(d=>d.role).join(', ')||'Head of Talent or CTO')+'. Add a business email below and Business Dev drafts the intro.',['focuscontact','Add contact',1,{}]];break;
+ case'Intro sent':nx=pendA?['you','Your approval is needed','Business Dev has drafted the intro email. Review, edit and send it.',['#approvals','Review the draft',1]]:['bd','Business Dev will draft the intro email','It writes a short, personal email about the roles they are hiring for.',['outreach','Draft it now',1,{id:c.id}]];break;
+ case'Replied':nx=['bd','Waiting for a reply','Business Dev checks your inbox for replies'+(fu?' and drafts a follow-up on '+fu:'')+'. If they replied some other way, mark it.',['setstage','They replied',1,{id:c.id,s:'Interested'}],['replies','Check inbox now']];break;
+ case'Meeting':nx=['you','Book a call',c.brief?'Your call brief is ready below. Mark the meeting once it is booked.':'Business Dev can prepare a call brief first.',c.brief?['setstage','Meeting booked',1,{id:c.id,s:'Meetings Scheduled'}]:['brief','Prepare call brief',1,{id:c.id}],c.brief?['brief','Refresh brief']:['setstage','Meeting booked',0,{id:c.id,s:'Meetings Scheduled'}]];break;
+ case'Requirement':nx=['you','Log their requirement','When they share a role, add it and Recruitment starts ranking candidates straight away.',['newreq','Add requirement',1,{id:c.id}]];break;
+ case'Shortlist sent':nx=['rec','Recruitment is building the shortlist','Rank candidates for their requirement, then submit the best ones for your approval.',['#matching','Open matching',1]];break;
+ case'Won':nx=['you','Close the deal','Once terms are agreed, mark the client as won.',['setstage','Mark won',1,{id:c.id,s:'Won'}]];break;
+ default:nx=c.stage==='Lost'?['you','Closed as lost','Move the stage back if things change.',null]:['you','Client won','Keep logging new requirements as they come.',['newreq','Add requirement',1,{id:c.id}]]}
+ if(nx[3]&&nx[3][0]==='brief')nx[3][3]={id:c.id};if(nx[4]&&['brief','replies'].includes(nx[4][0]))nx[4][3]={id:c.id};
+ return `<div class="journey">${steps.map((x,i)=>`<div class="js ${i===cur?'now':x[1]?'ok':''}">${x[0]}</div>`).join('')}</div><div class="next">${lane(nx[0])}<h3 style="display:inline">${nx[1]}</h3><p class="small" style="margin:6px 0 10px">${esc(nx[2])}</p><div class="row">${btnHtml(nx[3])}${btnHtml(nx[4])}</div></div>`}
+const pendFor=pendingFor;
+function todos(){const s=set(),cl=vals(S.clients),ap=vals(S.approvals).filter(a=>a.status==='pending'),t=[];
+ if(ap.length)t.push([`${ap.length} draft${ap.length>1?'s':''} waiting for your approval`,['#approvals','Review',1]]);
+ cl.filter(c=>c.research&&!hasEmail(c)&&!['Won','Lost'].includes(c.stage)).sort((a,b)=>(b.priority==='high')-(a.priority==='high')).slice(0,4).forEach(c=>t.push([`Add a contact email for ${esc(c.name)}${c.priority==='high'?' (high priority)':''}`,['client','Open',0,{id:c.id}]]));
+ cl.filter(c=>c.stage==='Interested').forEach(c=>t.push([`${esc(c.name)} replied: book a call`,['client','Open',0,{id:c.id}]]));
+ cl.filter(c=>c.stage==='Meetings Scheduled'&&!vals(S.jobs).some(j=>j.isReq&&j.clientId===c.id)).forEach(c=>t.push([`Log the requirement from your meeting with ${esc(c.name)}`,['newreq','Add',0,{id:c.id}]]));
+ vals(S.tasks).filter(x=>x.status==='failed').slice(0,3).forEach(x=>t.push([`Failed: ${esc(x.label)}`,['retry','Retry',0,{id:x.id}]]));
+ if(!vals(S.cands).length)t.push(['Add your first candidates so Recruitment can match them',['newcand','Add candidate',0,{}]]);
+ if(!s.sender)t.push(['Add your name and email signature for outreach',['#settings','Settings']]);
+ return t}
+R.overview=()=>{const m=metrics(startOfDay(),Date.now()+1),s=set(),cl=vals(S.clients),ap=vals(S.approvals).filter(a=>a.status==='pending');const rep=vals(S.reports).sort((a,b)=>b.created-a.created)[0];
+ const nothing=!vals(S.jobs).length&&!cl.length;
+ return head('Executive overview',`Today, ${new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}. ${rep?.ai?.headline?esc(rep.ai.headline):'Your agents report here as they work.'}`,`<button class="pri" data-act="demo" ${demo?'disabled':''}>▶ Play demo</button>${WEB?'':'<button data-act="cycle">Run real cycle</button>'}<button data-act="report" data-t="daily">Daily summary</button>`)
+ +(nothing?`<div class="banner"><b>First run.</b> New here? <a href="#flow">Play the demo on the How it works page</a> to watch a full cycle with fictional data, or Press <b>Run full cycle</b>. Market Intelligence will pull fresh IT jobs from Dice and Indeed, Business Development will research the hiring companies and draft outreach for your approval, and Reporting will write today's summary. Your browser will ask once to let this page use Claude and your connectors.</div>`:'')
+ +`<div class="kpis">${kpi(m.newClients,'New prospects today')}${kpi(m.jobsFound,'Jobs found today')}${kpi(ap.length,'Awaiting your approval',ap.length)}${kpi(m.outreachSent,'Outreach sent today')}${kpi(m.responses,'Client replies')}${kpi(m.candidatesAdded,'Candidates added')}${kpi(m.shortlisted,'Shortlisted today')}${kpi(money(m.pipelineValue+m.openRequirementValue),'Pipeline value')}</div>
+ <div class="grid g2"><div class="card"><h2>Business development funnel</h2>${bars(BST.map(b=>[b,m.bdPipeline[b]]))}</div><div class="card"><h2>Recruitment funnel</h2>${bars(CST.map(b=>[b,m.recruitmentPipeline[b]]),true)}</div>
+ <div class="card"><h2>Your to-do</h2>${(()=>{const t=todos();return t.length?`<ul class="plain todo">${t.map(x=>`<li><span>${x[0]}</span>${btnHtml(x[1])}</li>`).join('')}</ul>`:'<p class="muted">Nothing needs you right now. The agents are handling the rest.</p>'})()}${m.followUpsDue.length?`<p class="small muted" style="margin-top:10px">Business Dev will draft follow-ups for: ${esc(m.followUpsDue.join(', '))}</p>`:''}</div>
+ <div class="card"><h2>Priorities</h2><h3 class="small muted">High-priority clients</h3><div>${cl.filter(c=>c.priority==='high'&&!['Won','Lost'].includes(c.stage)).slice(0,8).map(c=>`<span class="tag high" data-act="client" data-id="${c.id}" style="cursor:pointer">${esc(c.name)}</span>`).join('')||'<span class="muted small">None yet</span>'}</div>
+ <h3 class="small muted" style="margin-top:12px">Urgent requirements</h3><div>${vals(S.jobs).filter(j=>j.isReq&&j.urgency==='urgent'&&j.status!=='closed').map(j=>tag(j.title+' · '+(j.company||''),'bad')).join('')||'<span class="muted small">None</span>'}</div>
+ <h3 class="small muted" style="margin-top:12px">Most promising candidates</h3><ul class="plain">${vals(S.matches).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>`<li>${scoreEl(x.score)} ${esc(S.cands[x.candId]?.name)} → ${esc(S.jobs[x.jobId]?.title)}</li>`).join('')||'<li class="muted">No matches yet</li>'}</ul></div></div>
+ <h2 style="margin-top:24px">Agents</h2><div class="grid g3">${['mi','bd','rec','rep'].map(a=>{const st=agentStats(a);return `<a href="#agents" class="card" style="text-decoration:none"><h3>${AG[a].s}</h3><div class="small">${st.cur?'<span class="dot run"></span>Working':'<span class="dot ok"></span>Idle'} · ${st.doneToday} done today${st.issues.length?` · <span class="tag warn">${st.issues.length} issue${st.issues.length>1?'s':''}</span>`:''}</div></a>`}).join('')}</div>`};
+
+R.agents=()=>head('AI agents','The orchestrator assigns work and moves findings between agents. Run any agent on demand or let the schedule drive them.',`<button class="pri" data-act="cycle">Run full cycle</button>`)
+ +`<div class="grid g2">${['orch','mi','bd','rec','rep'].map(agentCard).join('')}</div>
+ <div class="card" style="margin-top:20px"><h2>Task queue</h2><div class="scroll"><table class="stack"><thead><tr><th>Task</th><th>Agent</th><th>Status</th><th>When</th><th>Result</th></tr></thead><tbody>${vals(S.tasks).sort((a,b)=>b.created-a.created).slice(0,40).map(t=>`<tr><td>${esc(t.label)}</td><td>${AG[t.agent]?.s||''}</td><td>${tag(t.status,t.status==='failed'?'bad':t.status==='done'?'good':'warn')}${t.status==='failed'?` <button class="sm" data-act="retry" data-id="${t.id}">Retry</button>`:''}</td><td class="tiny">${ago(t.created)}</td><td class="small">${esc(t.error||t.result||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No tasks yet</td></tr>'}</tbody></table></div></div>`;
+
+R.approvals=()=>{const all=vals(S.approvals).sort((a,b)=>b.created-a.created),p=all.filter(a=>a.status==='pending'),done=all.filter(a=>a.status!=='pending').slice(0,20);
+ return head('Approvals','Nothing leaves the agency without you. Edit any draft, then send it from your Gmail, save it to Gmail drafts, or reject it.')
+ +(p.length?`<div class="grid">${p.map(a=>{const e=edits[a.id]||{},cl=S.clients[a.clientId];return `<div class="appr"><div class="row" style="justify-content:space-between"><h3>${esc(a.label)} ${tag(AG[a.agent]?.s)}${a.demo?tag('Demo: will not really send','warn'):''}</h3><span class="tiny muted">${ago(a.created)}</span></div>
+ <div class="small muted">${cl?'Client: <a href="#crm" data-act="client" data-id="'+cl.id+'">'+esc(cl.name)+'</a>':''}${a.candId?' · Candidate: '+esc(S.cands[a.candId]?.name)+' · Consent: '+esc(S.cands[a.candId]?.basis||'none'):''}</div>
+ ${a.error?`<div class="tag bad" style="white-space:normal">Last attempt failed: ${esc(a.error)}</div>`:''}
+ <label for="to-${a.id}">To${a.toName?' ('+esc(a.toName)+')':''}</label><input id="to-${a.id}" data-edit="${a.id}" data-f="to" value="${esc(e.to??a.to)}" placeholder="name@company.com" type="email">
+ <label for="su-${a.id}">Subject</label><input id="su-${a.id}" data-edit="${a.id}" data-f="subject" value="${esc(e.subject??a.subject)}">
+ <label for="bo-${a.id}">Message</label><textarea id="bo-${a.id}" data-edit="${a.id}" data-f="body" rows="10">${esc(e.body??a.body)}</textarea>
+ <div class="row" style="margin-top:10px"><button class="pri" data-act="approve" data-id="${a.id}">Approve &amp; send</button><button data-act="gdraft" data-id="${a.id}">Save to Gmail drafts</button><button data-act="reject" data-id="${a.id}">Reject</button></div></div>`}).join('')}</div>`:empty('No approvals waiting. Outreach emails and candidate submissions appear here before anything is sent.'))
+ +(done.length?`<div class="card" style="margin-top:20px"><h2>Decision history</h2><table class="stack"><thead><tr><th>Item</th><th>To</th><th>Decision</th><th>When</th></tr></thead><tbody>${done.map(a=>`<tr><td>${esc(a.label)} — ${esc(a.subject)}</td><td>${esc(a.to)}</td><td>${tag(a.demoSent?'sent (demo)':a.status,a.status==='sent'?'good':a.status==='rejected'?'bad':'')}</td><td class="tiny">${ago(a.decided)}</td></tr>`).join('')}</tbody></table></div>`:'')};
+
+R.crm=()=>{const q=norm(sel.q),cl=vals(S.clients).filter(c=>!q||norm(c.name+' '+(c.research?.industry||'')).includes(q)).sort((a,b)=>(b.priority==='high')-(a.priority==='high')||(b.created||0)-(a.created||0));
+ return head('Clients & CRM',vals(S.clients).length+' companies in the central CRM. Hiring companies found by Market Intelligence arrive as prospects automatically.',`<button class="pri" data-act="newclient">Add client</button>`)
+ +`<div class="row" style="margin-bottom:12px"><input id="crmq" data-filter="q" placeholder="Search companies" value="${esc(sel.q)}" style="max-width:340px"></div>`
+ +(cl.length?`<div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Stage</th><th>Priority</th><th>Hiring signals</th><th>Est. value</th><th>Next step</th></tr></thead><tbody>${cl.slice(0,300).map(c=>`<tr class="click" data-act="client" data-id="${c.id}"><td><b>${esc(c.name)}</b>${c.demo?tag('Demo'):''}<div class="tiny muted">${esc(c.research?.industry||c.source||'')}</div></td><td>${tag(c.stage)}</td><td>${tag(c.priority||'unrated',c.priority==='high'?'high':'')}</td><td>${(c.signals||[]).length} open roles</td><td>${money(c.value)}</td><td class="small">${pendingFor(c.id)?'Awaiting your approval':!c.research?'Research':c.nextFollowUp&&c.stage==='Contacted'?'Follow up '+fmtD(c.nextFollowUp):!(c.contacts||[]).some(x=>isEmail(x.email))?'Add contact email':c.stage==='Prospect'?'Outreach':''}</td></tr>`).join('')}</tbody></table></div>`:empty('No clients yet. Run a market scan to discover hiring companies, or add one yourself.','<button class="pri" data-act="run" data-a="mi">Run market scan</button>'))};
+
+R.bd=()=>{const cl=vals(S.clients);return head('Business development pipeline','Move a client by changing its stage. Totals are estimated annual fees from BD research.')
+ +`<div class="board">${BST.map(st=>{const it=cl.filter(c=>c.stage===st);return `<div class="col"><h3><span>${st}</span><span class="muted">${it.length} · ${money(it.reduce((a,c)=>a+(+c.value||0),0))}</span></h3>${it.slice(0,60).map(c=>`<div class="item"><b data-act="client" data-id="${c.id}" style="cursor:pointer">${esc(c.name)}</b>${tag(c.priority,c.priority==='high'?'high':'')}<div class="tiny muted">${(c.signals||[]).length} roles · ${money(c.value)}</div><select aria-label="Stage for ${esc(c.name)}" data-stage="${c.id}">${BST.map(b=>`<option ${b===c.stage?'selected':''}>${b}</option>`).join('')}</select></div>`).join('')}</div>`}).join('')}</div>`};
+
+R.jobs=()=>{const q=norm(sel.q),js=vals(S.jobs).filter(j=>(!sel.cat||j.category===sel.cat)&&(!q||norm(j.title+' '+j.company+' '+(j.skills||[]).join(' ')).includes(q))).sort((a,b)=>(b.isReq-a.isReq)||(b.found||b.reqAt||0)-(a.found||a.reqAt||0));
+ return head('Job opportunities',`${vals(S.jobs).length} roles tracked · ${vals(S.jobs).filter(j=>j.isReq).length} client requirements. Listings come from Dice and Indeed; duplicates are dropped by title, company and city.`,`<button class="pri" data-act="run" data-a="mi">Scan now</button>`)
+ +`<div class="row" style="margin-bottom:12px"><input id="jobq" data-filter="q" placeholder="Search title, company or skill" value="${esc(sel.q)}" style="max-width:320px"><select id="jobcat" data-filter="cat" style="max-width:260px"><option value="">All categories</option>${CATS.map(c=>`<option ${sel.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>`
+ +(js.length?`<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Salary</th><th>Skills</th><th></th></tr></thead><tbody>${js.slice(0,250).map(j=>`<tr><td>${safeUrl(j.url)?`<a href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener"><b>${esc(j.title)}</b></a>`:`<b>${esc(j.title)}</b>`}<div class="tiny muted">${esc(j.source)} · ${esc(j.category||'')} · ${fmtD(j.posted||j.found||j.reqAt)}</div>${j.isReq?tag('Client requirement','high'):''}${j.demo?tag('Demo'):''}${j.priority==='high'&&!j.isReq?tag('High priority','warn'):''}</td><td>${esc(j.company)}<div class="tiny muted">${esc(j.employerType||'')}</div></td><td class="small">${esc(j.location)}</td><td class="small">${esc(j.salary||j.budget||'')}</td><td>${(j.skills||[]).slice(0,5).map(x=>tag(x)).join('')}</td><td>${j.isReq?`<button class="sm" data-act="matchjob" data-id="${j.id}">Matches</button>`:`<button class="sm" data-act="toreq" data-id="${j.id}">Make requirement</button>`}</td></tr>`).join('')}</tbody></table></div>`:empty('No jobs yet.','<button class="pri" data-act="run" data-a="mi">Run market scan</button>'))};
+
+R.candidates=()=>{const q=norm(sel.q),cs=vals(S.cands).filter(c=>!q||norm(c.name+' '+c.title+' '+(c.skills||[]).join(' ')+' '+c.location).includes(q)).sort((a,b)=>b.created-a.created);
+ return head('Candidate database',`${vals(S.cands).length} candidates. Every record carries its legal basis; contact details are never sent to Claude.`,`<button class="pri" data-act="newcand">Add candidate</button>`)
+ +`<div class="row" style="margin-bottom:12px"><input id="candq" data-filter="q" placeholder="Search name, title, skill, location" value="${esc(sel.q)}" style="max-width:340px"></div>`
+ +(cs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Candidate</th><th>Stage</th><th>Experience</th><th>Location</th><th>Expected</th><th>Skills</th></tr></thead><tbody>${cs.map(c=>`<tr class="click" data-act="cand" data-id="${c.id}"><td><b>${esc(c.name)}</b><div class="tiny muted">${esc(c.title)}</div></td><td>${tag(c.stage)}</td><td>${esc(c.years)} yrs</td><td class="small">${esc(c.location)}${c.remoteOk?' · remote ok':''}</td><td class="small">${esc(c.salary)}</td><td>${(c.skills||[]).slice(0,5).map(x=>tag(x)).join('')}</td></tr>`).join('')}</tbody></table></div>`:empty('No candidates yet. Paste a CV or profile and the Recruitment agent will structure it.','<button class="pri" data-act="newcand">Add candidate</button>'))};
+
+R.matching=()=>{const reqs=vals(S.jobs).filter(j=>j.isReq&&j.status!=='closed'),jobIds=[...new Set(vals(S.matches).map(m=>m.jobId))],opts=[...reqs,...jobIds.map(i=>S.jobs[i]).filter(j=>j&&!j.isReq)];if(!sel.job&&opts[0])sel.job=opts[0].id;const j=S.jobs[sel.job];
+ const ms=vals(S.matches).filter(m=>m.jobId===sel.job&&S.cands[m.candId]).sort((a,b)=>b.score-a.score);
+ return head('Candidate matching & shortlisting','Pick a requirement to see every candidate ranked by skills, experience, location, availability and salary.')
+ +(opts.length?`<div class="row" style="margin-bottom:14px"><select id="mjob" data-filter="job" style="max-width:480px">${opts.map(o=>`<option value="${o.id}" ${o.id===sel.job?'selected':''}>${esc(o.title)} — ${esc(o.company||'')}${o.isReq?' (requirement)':''}</option>`).join('')}</select>${j?`<button class="pri" data-act="rank" data-id="${j.id}">Rank candidates now</button>`:''}</div>`
+ +(j?`<div class="panel" style="margin-bottom:16px"><h3>${esc(j.title)} · ${esc(j.company)}</h3><div class="small">${esc(j.location)} · ${esc(j.salary||j.budget||'salary n/a')} ${j.urgency==='urgent'?tag('Urgent','bad'):''}</div><div style="margin-top:6px">${(j.analysis?.technical||j.skills||[]).map(x=>tag(x)).join('')}${(j.analysis?.nonTechnical||j.soft||[]).map(x=>tag(x,'warn')).join('')}</div>${j.matchedAt?`<div class="tiny muted" style="margin-top:6px">Ranked ${ago(j.matchedAt)}</div>`:''}</div>`:'')
+ +(ms.length?`<div class="grid">${ms.map((m,i)=>{const c=S.cands[m.candId];return `<div class="card"><div class="row" style="gap:14px;align-items:flex-start">${scoreEl(m.score)}<div style="flex:1"><h3>${i+1}. ${esc(c.name)} ${tag(c.stage)} ${m.by==='mi'?tag('Market Intel match'):''}</h3><div class="small muted">${esc([c.title,c.years?c.years+' yrs':'',c.location,c.availability,c.salary].filter(Boolean).join(' · '))}</div>
+ ${m.parts?.skills!=null?`<div class="tiny" style="margin-top:6px">Skills ${m.parts.skills}/40 · Experience ${m.parts.experience}/20 · Location ${m.parts.location}/15 · Availability ${m.parts.availability}/15 · Salary ${m.parts.salary}/10</div>`:''}
+ <div class="small" style="margin-top:6px">${(m.reasons||[]).map(r=>'✓ '+esc(r)).join('<br>')}</div>${(m.gaps||[]).length?`<div class="small muted">${m.gaps.map(r=>'– '+esc(r)).join('<br>')}</div>`:''}${m.summary?`<p class="small" style="margin:8px 0 0">${esc(m.summary)}</p>`:''}
+ <div class="row" style="margin-top:10px">${CST.indexOf(c.stage)<4?`<button class="sm" data-act="shortlist" data-id="${c.id}">Shortlist</button>`:''}${j?.isReq?`<button class="sm pri" data-act="submit" data-j="${j.id}" data-id="${c.id}">Submit to client…</button>`:''}<button class="sm" data-act="cand" data-id="${c.id}">Profile</button></div></div></div></div>`}).join('')}</div>`:empty(j?'No candidates ranked for this role yet.':'Choose a role.',j?`<button class="pri" data-act="rank" data-id="${j.id}">Rank candidates now</button>`:''))
+ :empty('No client requirements yet. Open a job and press "Make requirement", or add one from a client in the CRM.','<a href="#jobs">Go to job opportunities</a>'))};
+
+R.pipeline=()=>{const cs=vals(S.cands);return head('Recruitment pipeline','Every candidate by stage. Change a stage to move them; each move is written to the audit log.')
+ +`<div class="board">${CST.map(st=>{const it=cs.filter(c=>c.stage===st);return `<div class="col"><h3><span>${st}</span><span class="muted">${it.length}</span></h3>${it.map(c=>{const best=vals(S.matches).filter(m=>m.candId===c.id).sort((a,b)=>b.score-a.score)[0];return `<div class="item"><b data-act="cand" data-id="${c.id}" style="cursor:pointer">${esc(c.name)}</b><div class="tiny muted">${esc(c.title)}</div>${best?`<div class="tiny">Best: ${esc(S.jobs[best.jobId]?.title)} (${best.score})</div>`:''}<select aria-label="Stage for ${esc(c.name)}" data-cstage="${c.id}">${CST.map(b=>`<option ${b===c.stage?'selected':''}>${b}</option>`).join('')}</select></div>`}).join('')}</div>`}).join('')}</div>`};
+
+R.reports=()=>{const rs=vals(S.reports).sort((a,b)=>b.created-a.created);const r=rs.find(x=>x.id===sel.report)||rs[0];
+ return head('Daily & weekly reports','Written by the Executive Reporting agent from live CRM, pipeline and activity data.',`<button class="pri" data-act="report" data-t="daily">Generate daily</button><button data-act="report" data-t="weekly">Generate weekly</button>${r?`<button data-act="copyrep" data-id="${r.id}">Copy as text</button>`:''}`)
+ +(rs.length?`<div class="row" style="margin-bottom:14px">${rs.slice(0,14).map(x=>`<button class="sm ${x===r?'dark':''}" data-act="pickrep" data-id="${x.id}">${x.type==='weekly'?'Week to ':''}${fmtD(x.created)}</button>`).join('')}</div>`+repHtml(r):empty('No reports yet.','<button class="pri" data-act="report" data-t="daily">Generate today\'s summary</button>'))};
+function repHtml(r){const m=r.metrics||{},ai=r.ai||{},sec=ai.sections||[];const titles=['New potential clients','Client outreach and responses','Meetings and business opportunities','New job opportunities','Candidates sourced and shortlisted','Candidate-to-job matching','Recruitment pipeline status','Revenue opportunities','Pending follow-ups and critical actions','Recommendations for the next working day'];
+ const facts=[`${m.newClients} new prospects${m.newClientNames?.length?': '+m.newClientNames.join(', '):''}`,`${m.outreachSent} sent · ${m.outreachPending} awaiting approval · ${m.responses} replies`,`${m.meetings} meetings · ${m.requirementsReceived} requirements received`,`${m.jobsFound} new jobs`,`${m.candidatesAdded} added · ${m.shortlisted} shortlisted · ${m.interviews} interviews · ${m.offers} offers · ${m.placements} placements`,`${m.matchesMade} matches${(m.topMatches||[]).length?' · best: '+m.topMatches.map(x=>x.candidate+' → '+x.job+' ('+x.score+')').join('; '):''}`,Object.entries(m.recruitmentPipeline||{}).map(([k,v])=>k+' '+v).join(' · '),`BD pipeline ${money(m.pipelineValue)} · open requirements ${money(m.openRequirementValue)}`,`${(m.followUpsDue||[]).length} follow-ups due · ${m.pendingApprovals} approvals pending · ${(m.failedTasks||[]).length} failed tasks`,''];
+ return `<article class="card report"><h2>${r.type==='weekly'?'Weekly':'Daily'} executive summary · ${fmtD(r.from)}${r.type==='weekly'?' – '+fmtD(r.to):''}</h2>${ai.headline?`<p style="font-size:19px;font-weight:700;margin:0 0 10px">${esc(ai.headline)}</p>`:'<p class="muted">Narrative unavailable; figures below are from live data.</p>'}
+ <div class="kpis k6">${kpi(m.newClients,'New prospects')}${kpi(m.outreachSent,'Outreach sent')}${kpi(m.jobsFound,'Jobs found')}${kpi(m.shortlisted,'Shortlisted')}${kpi(m.placements,'Placements')}${kpi(money(m.pipelineValue),'Pipeline value',1)}</div>
+ ${titles.map((t,i)=>`<section><h3><span>${i+1}</span>${t}</h3>${sec[i]?`<p style="margin:4px 0">${esc(String(sec[i]).replace(/^\d+\.\s*[^:]*:\s*/,''))}</p>`:''}${facts[i]?`<div class="small muted">${esc(facts[i])}</div>`:''}${i===9&&ai.priorities?`<ol>${ai.priorities.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:''}</section>`).join('')}
+ ${(ai.bottlenecks||[]).length||(ai.risks||[]).length?`<section><h3>Bottlenecks and risks</h3><ul>${[...(ai.bottlenecks||[]),...(ai.risks||[])].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}</article>`}
+function repText(r){const m=r.metrics||{},ai=r.ai||{};return `${set().agency} — ${r.type} executive summary (${fmtD(r.from)}${r.type==='weekly'?' – '+fmtD(r.to):''})\n${ai.headline||''}\n\n`+(ai.sections||[]).map(s=>'• '+s).join('\n')+(ai.priorities?'\n\nPriorities:\n'+ai.priorities.map((p,i)=>(i+1)+'. '+p).join('\n'):'')+`\n\nKey figures: ${m.newClients} prospects, ${m.outreachSent} outreach, ${m.jobsFound} jobs, ${m.shortlisted} shortlisted, ${m.placements} placements, pipeline ${money(m.pipelineValue)}.`}
+
+R.logs=()=>{const all=Object.entries(S.logs).sort((a,b)=>b[0].localeCompare(a[0]));
+ return head('Agent activity log','A complete audit trail: every task, handoff, approval, send, stage change and data erasure, by agent and time.')
+ +`<div class="row" style="margin-bottom:12px"><select id="logag" data-filter="logAgent" style="max-width:260px"><option value="">All agents</option>${Object.entries(AG).map(([k,g])=>`<option value="${k}" ${sel.logAgent===k?'selected':''}>${g.s}</option>`).join('')}<option value="owner" ${sel.logAgent==='owner'?'selected':''}>You</option></select></div>`
+ +(all.length?all.map(([d,es])=>{const e=es.filter(x=>!sel.logAgent||x.agent===sel.logAgent).sort((a,b)=>b.t-a.t);return e.length?`<div class="card" style="margin-bottom:14px"><h2>${new Date(d+'T12:00').toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})}</h2><ul class="plain log">${e.slice(0,300).map(x=>`<li><span class="muted">${fmtT(x.t)}</span><b>${esc(AG[x.agent]?.s||(x.agent==='owner'?'You':x.agent))}</b><span>${esc(x.action)} — ${esc(x.detail)}</span></li>`).join('')}</ul></div>`:''}).join(''):empty('No activity yet.'))};
+
+R.settings=()=>{const s=set(),sc=s.sched;const sched=a=>`<div class="row" style="margin:6px 0"><label style="margin:0;min-width:150px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="sch-${a}" style="width:auto" ${sc[a].on?'checked':''}> ${AG[a].s}</label><input id="sct-${a}" value="${esc(sc[a].times)}" style="max-width:220px" aria-label="${AG[a].s} run times"></div>`;
+ return head('Settings & schedules','How the agency introduces itself, what the agents hunt for, and when they run.')
+ +`<form id="setf" class="grid g2"><div class="card"><h2>Agency profile</h2><label for="s-agency">Agency name</label><input id="s-agency" value="${esc(s.agency)}"><label for="s-sender">Sender name and title</label><input id="s-sender" value="${esc(s.sender)}" placeholder="e.g. Uday, Founder"><label for="s-services">Services (used in outreach)</label><textarea id="s-services" rows="3">${esc(s.services)}</textarea><label for="s-sig">Email signature</label><textarea id="s-sig" rows="4">${esc(s.signature)}</textarea></div>
+ <div class="card"><h2>Market focus</h2><label>Target roles</label><div>${ROLES.map((r,i)=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;font-weight:500;color:var(--ink)"><input type="checkbox" id="role-${i}" style="width:auto" ${s.roles.includes(r)?'checked':''}>${r}</label>`).join('')}</div>
+ <div class="grid g2" style="gap:10px"><div><label for="s-rpr">Roles per scan</label><input id="s-rpr" type="number" min="1" max="16" value="${s.rolesPerRun}"></div><div><label for="s-country">Country code</label><input id="s-country" value="${esc(s.country)}"></div><div><label for="s-loc">Indeed location</label><input id="s-loc" value="${esc(s.location)}"></div><div><label for="s-dloc">Dice location (blank = all)</label><input id="s-dloc" value="${esc(s.diceLocation)}"></div></div></div>
+ <div class="card"><h2>Automation schedule</h2><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16px"><input type="checkbox" id="s-auto" style="width:auto" ${s.autopilot?'checked':''}> Autopilot</label><p class="small muted">Times are 24-hour, comma-separated, in your local time. Agents run on schedule while this page is open in a browser tab (one tab leads, so nothing runs twice).</p>${['mi','bd','rec','rep'].map(sched).join('')}
+ <div class="row" style="margin-top:6px"><label style="margin:0;min-width:150px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="sch-weekly" style="width:auto" ${sc.weekly.on?'checked':''}> Weekly report</label><select id="s-wday" style="max-width:140px">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}" ${+sc.weekly.day===i?'selected':''}>${d}</option>`).join('')}</select><input id="s-wtime" value="${esc(sc.weekly.time)}" style="max-width:100px" aria-label="Weekly report time"></div></div>
+ <div class="card"><h2>Rules, privacy and approvals</h2><div class="grid g2" style="gap:10px"><div><label for="s-cool">Outreach cooldown (days)</label><input id="s-cool" type="number" min="1" value="${s.cooldownDays}"></div><div><label for="s-fu">Follow up after (days)</label><input id="s-fu" type="number" min="1" value="${s.followUpDays}"></div><div><label for="s-mfu">Max follow-ups</label><input id="s-mfu" type="number" min="0" value="${s.maxFollowUps}"></div><div><label for="s-thr">Auto-shortlist score</label><input id="s-thr" type="number" min="40" max="100" value="${s.matchThreshold}"></div><div><label for="s-fee">Placement fee %</label><input id="s-fee" type="number" min="1" max="50" value="${s.feePct}"></div><div><label for="s-ret">Candidate retention (days)</label><input id="s-ret" type="number" min="30" value="${s.retentionDays}"></div></div>
+ <ul class="small" style="margin-top:12px"><li>Every external email and every candidate submission waits for your approval.</li><li>Candidates need a recorded legal basis to be stored, and explicit consent to be submitted to a client.</li><li>Names are the only personal detail sent to Claude for drafting; emails and phone numbers never are.</li><li>The same address is never emailed twice inside the cooldown, and research uses public information only.</li><li>Records past the retention period are flagged for review; erasing a candidate removes their profile and matches.</li></ul></div>
+ <div class="row"><button class="pri" type="submit">Save settings</button>${vals(S.clients).some(c=>c.demo)||vals(S.cands).some(c=>c.demo)?'<button type="button" data-act="cleardemo">Clear demo data</button>':''}</div></form>`};
+
+/* ---------- drawers ---------- */
+function openDrawer(html,keep){if(!keep)delete $('#drawer').dataset.client;$('#drawer').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="sm" data-act="close">Close</button></div>`+html;$('#drawer').classList.add('open');$('#scrim').classList.add('open');if(!keep)$('#drawer').querySelector('input,textarea,button')?.focus()}
+function closeDrawer(){delete $('#drawer').dataset.client;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');if(pendingRender)render()}
+function clientDrawer(id,keep){const c=S.clients[id];if(!c)return;$('#drawer').dataset.client=id;const st=$('#drawer').scrollTop;const r=c.research||{},jobs=sigTitles(c),reqs=vals(S.jobs).filter(j=>j.isReq&&j.clientId===id);
+ openDrawer(`<h1 style="font-size:28px">${esc(c.name)}</h1><div class="row" style="margin:8px 0">${tag(c.stage)}${tag(c.priority||'unrated',c.priority==='high'?'high':'')}${tag(money(c.value)+' est.')}${safeUrl(c.website)?`<a class="small" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>
+ ${clientJourney(c)}
+ ${c.brief?`<div class="panel" style="margin-top:10px"><h3>Call brief</h3><p class="small" style="margin:4px 0">${esc(c.brief.summary)}</p><div class="small"><b>Likely needs:</b> ${esc((c.brief.needs||[]).join('; '))}</div><div class="small"><b>Ask them:</b></div><ul class="small">${(c.brief.questions||[]).map(q=>`<li>${esc(q)}</li>`).join('')}</ul><div class="small"><b>Positioning:</b> ${esc(c.brief.pitch)}</div><div class="small"><b>Pricing:</b> ${esc(c.brief.pricing)}</div>${c.brief.risks?`<div class="small"><b>Watch out for:</b> ${esc(c.brief.risks)}</div>`:''}<div class="tiny muted">Prepared ${ago(c.brief.at)}</div></div>`:''}
+ <details style="margin-top:8px"><summary class="small">More actions</summary><div class="row" style="margin-top:8px"><button class="sm" data-act="research" data-id="${id}">${c.research?'Refresh research':'Research'}</button><button class="sm" data-act="outreach" data-id="${id}">Draft outreach</button><button class="sm" data-act="brief" data-id="${id}">Call brief</button><button class="sm" data-act="newreq" data-id="${id}">Add requirement</button><button class="sm" data-act="setstage" data-id="${id}" data-s="Lost">Mark lost</button></div></details>
+ ${c.research?`<div class="panel" style="margin-top:14px"><p style="margin:0 0 8px">${esc(r.summary)}</p><div class="small"><b>Industry:</b> ${esc(r.industry)} · <b>Size:</b> ${esc(r.size)}</div><div class="small"><b>Hiring:</b> ${esc(r.hiringActivity)}</div>${r.expansion?`<div class="small"><b>Expansion:</b> ${esc(r.expansion)}</div>`:''}<div class="small"><b>Angle:</b> ${esc(r.angle)}</div>${r.risks?`<div class="small"><b>Risks:</b> ${esc(r.risks)}</div>`:''}<div style="margin-top:6px">${(r.techStack||[]).map(x=>tag(x)).join('')}</div>
+ <h3 class="small" style="margin-top:10px">Decision-makers to approach</h3><ul class="small">${(r.decisionMakers||[]).map(d=>`<li>${esc(d.role)}${d.name?' — '+esc(d.name):''}${safeUrl(d.source)?` <a href="${esc(d.source)}" target="_blank" rel="noopener">source</a>`:''}</li>`).join('')}</ul>${(r.sources||[]).length?`<div class="tiny">Sources: ${r.sources.filter(x=>safeUrl(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||'link')}</a>`).join(' · ')}</div>`:''}<div class="tiny muted">Researched ${ago(r.at)}</div></div>`:''}
+ <h3 style="margin-top:16px">Contacts</h3><p class="tiny muted">Add business contacts you have a legitimate reason to email. Outreach goes to the first contact with an email.</p>
+ <div id="contacts">${(c.contacts||[]).map((x,i)=>`<div class="row small" style="margin:4px 0">${esc(x.name)} · ${esc(x.role)} · ${esc(x.email)} <button class="sm" data-act="delcontact" data-id="${id}" data-i="${i}">Remove</button></div>`).join('')||'<p class="small muted">No contacts yet.</p>'}</div>
+ <form id="contactf" data-id="${id}" class="grid g3" style="gap:8px;align-items:end"><div><label for="ct-n">Name</label><input id="ct-n"></div><div><label for="ct-r">Role</label><input id="ct-r" placeholder="Head of Talent"></div><div><label for="ct-e">Email</label><input id="ct-e" type="email"></div><div><button class="sm" type="submit">Add contact</button></div></form>
+ <h3 style="margin-top:16px">Stage</h3><select id="cl-stage" data-stage="${id}">${BST.map(b=>`<option ${b===c.stage?'selected':''}>${b}</option>`).join('')}</select>
+ <label for="cl-notes">Notes</label><textarea id="cl-notes" rows="3">${esc(c.notes)}</textarea><button class="sm" data-act="savenotes" data-id="${id}" style="margin-top:6px">Save notes</button>
+ <h3 style="margin-top:16px">Open roles we found (${jobs.length})</h3><ul class="plain">${jobs.map(j=>`<li>${safeUrl(j.url)?`<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>`:esc(j.title)} · ${esc(j.location)} ${j.isReq?tag('Requirement','high'):`<button class="sm" data-act="toreq" data-id="${j.id}">Make requirement</button>`}</li>`).join('')||'<li class="muted">None</li>'}</ul>
+ ${reqs.length?`<h3 style="margin-top:16px">Confirmed requirements</h3><ul class="plain">${reqs.map(j=>`<li>${esc(j.title)} ${j.urgency==='urgent'?tag('Urgent','bad'):''} <button class="sm" data-act="matchjob" data-id="${j.id}">Matches</button></li>`).join('')}</ul>`:''}
+ <h3 style="margin-top:16px">History</h3><ul class="plain small">${[...(c.history||[]).map(h=>({t:h.t,x:'Stage → '+h.stage+(h.note?' ('+h.note+')':'')})),...(c.touches||[]).map(h=>({t:h.t,x:h.what+' sent to '+h.to}))].sort((a,b)=>b.t-a.t).map(h=>`<li>${fmtD(h.t)} — ${esc(h.x)}</li>`).join('')}</ul>
+ <button class="sm" data-act="delclient" data-id="${id}" style="margin-top:16px">Delete client</button>`,true);if(keep)$('#drawer').scrollTop=st}
+function reqDrawer(clientId,jobId){const c=S.clients[clientId],j=jobId?S.jobs[jobId]:{};openDrawer(`<h1 style="font-size:26px">Client requirement</h1><p class="muted">The orchestrator hands this to the Recruitment agent, which analyses the skills and ranks your candidates.</p>
+ <form id="reqf" data-client="${esc(clientId||'')}" data-job="${esc(jobId||'')}"><label for="rq-t">Role title</label><input id="rq-t" required value="${esc(j.title)}"><label for="rq-c">Company</label><input id="rq-c" value="${esc(j.company||c?.name||'')}"><label for="rq-l">Location / remote</label><input id="rq-l" value="${esc(j.location)}"><label for="rq-s">Budget or salary range</label><input id="rq-s" value="${esc(j.salary||j.budget)}"><label for="rq-o">Openings</label><input id="rq-o" type="number" min="1" value="${esc(j.openings||1)}"><label for="rq-u">Urgency</label><select id="rq-u"><option>normal</option><option ${j.urgency==='urgent'?'selected':''}>urgent</option></select><label for="rq-d">Job description</label><textarea id="rq-d" rows="8">${esc(j.description||j.summary)}</textarea><div style="margin-top:12px"><button class="pri" type="submit">Save and send to Recruitment</button></div></form>`)}
+function candDrawer(id){const c=id?S.cands[id]:null;const v=c||{stage:'Identified',basis:'',source:''};
+ openDrawer(`<h1 style="font-size:26px">${c?esc(c.name):'Add candidate'}</h1>${!c?`<div class="panel"><label for="cv" style="margin-top:0">Paste a CV or profile text (optional)</label><textarea id="cv" rows="6" placeholder="Paste the candidate's CV text; the Recruitment agent fills in the fields below"></textarea><button class="sm dark" data-act="parsecv" style="margin-top:8px">Extract with Recruitment agent</button></div>`:''}
+ <form id="candf" data-id="${esc(id||'')}"><div class="grid g2" style="gap:10px"><div><label for="c-name">Full name</label><input id="c-name" required value="${esc(v.name)}"></div><div><label for="c-title">Current title</label><input id="c-title" value="${esc(v.title)}"></div><div><label for="c-email">Email</label><input id="c-email" type="email" value="${esc(v.email)}"></div><div><label for="c-phone">Phone</label><input id="c-phone" value="${esc(v.phone)}"></div><div><label for="c-years">Years of experience</label><input id="c-years" type="number" min="0" value="${esc(v.years)}"></div><div><label for="c-loc">Location</label><input id="c-loc" value="${esc(v.location)}"></div><div><label for="c-avail">Availability</label><input id="c-avail" value="${esc(v.availability)}" placeholder="Immediate, 30 days…"></div><div><label for="c-sal">Expected salary</label><input id="c-sal" value="${esc(v.salary)}"></div></div>
+ <label for="c-skills">Skills (comma-separated)</label><input id="c-skills" value="${esc((v.skills||[]).join(', '))}"><label for="c-sum">Summary</label><textarea id="c-sum" rows="4">${esc(v.summary)}</textarea>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="c-remote" style="width:auto" ${v.remoteOk?'checked':''}> Open to remote</label>
+ <div class="grid g2" style="gap:10px"><div><label for="c-src">Source</label><input id="c-src" value="${esc(v.source)}" placeholder="Referral, job board, inbound…"></div><div><label for="c-basis">Legal basis for holding data</label><select id="c-basis" required><option value="">Choose…</option><option ${v.basis==='Consent'?'selected':''}>Consent</option><option value="Legitimate interest" ${v.basis==='Legitimate interest'?'selected':''}>Legitimate interest (public profile)</option></select></div><div><label for="c-stage">Stage</label><select id="c-stage">${CST.map(b=>`<option ${b===v.stage?'selected':''}>${b}</option>`).join('')}</select></div></div>
+ <p class="tiny muted">Only candidates with consent can be submitted to clients. ${c?'Added '+fmtD(c.created)+(c.created&&Date.now()-c.created>set().retentionDays*864e5?' — <b>past retention period, review or erase</b>':''):''}</p>
+ <div class="row" style="margin-top:10px"><button class="pri" type="submit">${c?'Save':'Add candidate'}</button>${c?`<button type="button" data-act="erase" data-id="${id}">Erase candidate data</button>`:''}</div></form>
+ ${c?`<h3 style="margin-top:18px">Matches</h3><ul class="plain">${vals(S.matches).filter(m=>m.candId===id).sort((a,b)=>b.score-a.score).map(m=>`<li>${scoreEl(m.score)} ${esc(S.jobs[m.jobId]?.title)} · ${esc(S.jobs[m.jobId]?.company)}</li>`).join('')||'<li class="muted">None yet</li>'}</ul><h3 style="margin-top:14px">History</h3><ul class="plain small">${(c.history||[]).slice().reverse().map(h=>`<li>${fmtD(h.t)} — ${esc(h.stage)}${h.note?' ('+esc(h.note)+')':''}</li>`).join('')}</ul>`:''}`)}
+function newClientDrawer(){openDrawer(`<h1 style="font-size:26px">Add client</h1><form id="newclf"><label for="nc-n">Company name</label><input id="nc-n" required><label for="nc-w">Website</label><input id="nc-w" placeholder="https://"><label for="nc-notes">Notes</label><textarea id="nc-notes" rows="3"></textarea><div style="margin-top:12px"><button class="pri" type="submit">Add and research</button></div></form>`)}
+
+/* ---------- events ---------- */
+const A={demo:()=>playDemo(),cleardemo:()=>{if($('#view').dataset.confirm!=='demo'){$('#view').dataset.confirm='demo';return toast('Press again to remove all demo data')}delete $('#view').dataset.confirm;clearDemo()},replies:()=>{enqueue('bd','bd.replies',{},'Check inbox for client replies');toast('Business Dev is checking your inbox')},
+ brief:d=>{enqueue('bd','bd.brief',{clientId:d.id},'Call brief: '+S.clients[d.id]?.name);toast('Business Dev is writing the call brief')},
+ focuscontact:()=>{const e=$('#ct-e');e?.scrollIntoView({block:'center'});$('#ct-n')?.focus()},
+ setstage:async d=>{const c=S.clients[d.id];if(!c)return;await upd('clients',c.id,{stage:d.s,history:[...(c.history||[]),{t:Date.now(),stage:d.s}]});log('owner','Stage change',c.name+' → '+d.s);if(d.s==='Interested'&&!c.brief)enqueue('bd','bd.brief',{clientId:c.id},'Call brief: '+c.name);clientDrawer(c.id);render()},
+ cycle:()=>{fullCycle('manual');toast('Full cycle dispatched to all agents')},run:d=>{runAgent(d.a,'manual');toast(AG[d.a].s+' started')},retry:d=>retryTask(d.id),
+ report:d=>{enqueue('rep','rep.'+d.t,{},d.t==='weekly'?'Weekly executive report':'Daily executive summary');toast('Reporting agent is writing the '+d.t+' report')},
+ pickrep:d=>{sel.report=d.id;render()},copyrep:async d=>{try{await navigator.clipboard.writeText(repText(S.reports[d.id]));toast('Report copied')}catch{toast('Copy was blocked by the browser')}},
+ approve:d=>decide(d.id,'send'),gdraft:d=>decide(d.id,'draft'),reject:d=>decide(d.id,'reject'),
+ client:d=>clientDrawer(d.id),cand:d=>candDrawer(d.id),newcand:()=>candDrawer(''),newclient:newClientDrawer,close:closeDrawer,
+ research:d=>{enqueue('bd','bd.research',{clientId:d.id},'Research '+S.clients[d.id]?.name);toast('Research started')},
+ outreach:d=>{enqueue('bd','bd.outreach',{clientId:d.id},'Draft outreach: '+S.clients[d.id]?.name);toast('Drafting — it will appear in Approvals')},
+ newreq:d=>reqDrawer(d.id,''),toreq:d=>{const j=S.jobs[d.id];reqDrawer(j?.company?'c'+hash(norm(j.company)):'',d.id)},
+ matchjob:d=>{sel.job=d.id;closeDrawer();location.hash='matching';render()},rank:d=>{enqueue('rec','rec.match',{jobId:d.id},'Match & rank for '+S.jobs[d.id]?.title);toast('Recruitment agent is ranking candidates')},
+ shortlist:async d=>{const c=S.cands[d.id];await upd('cands',d.id,{stage:'Shortlisted',history:[...(c.history||[]),{t:Date.now(),stage:'Shortlisted',note:'by owner'}]});log('owner','Stage change',c.name+' → Shortlisted')},
+ submit:d=>draftSubmission(d.j,d.id),
+ delcontact:async d=>{const c=S.clients[d.id],ct=(c.contacts||[]).slice();ct.splice(+d.i,1);await upd('clients',d.id,{contacts:ct});log('owner','Contact removed',c.name);clientDrawer(d.id)},
+ savenotes:async d=>{await upd('clients',d.id,{notes:$('#cl-notes').value});toast('Notes saved')},
+ delclient:async d=>{const c=S.clients[d.id];if($('#drawer').dataset.confirm!==d.id){$('#drawer').dataset.confirm=d.id;return toast('Press Delete client again to confirm')}await remove('clients',d.id);log('owner','Client deleted',c?.name);closeDrawer()},
+ erase:async d=>{if($('#drawer').dataset.confirm!=='e'+d.id){$('#drawer').dataset.confirm='e'+d.id;return toast('Press Erase again to permanently remove this candidate')}for(const m of vals(S.matches).filter(m=>m.candId===d.id))await remove('matches',m.id);await remove('cands',d.id);log('owner','Candidate data erased','Record '+d.id+' and its matches removed');closeDrawer();toast('Candidate erased')},
+ parsecv:async()=>{const t=$('#cv').value.trim();if(!t)return toast('Paste CV text first');toast('Extracting…');try{const r=await ask(`Extract a structured candidate profile from this CV text. Return JSON {"name":"","title":"","email":"","phone":"","years":number,"location":"","availability":"","salary":"","skills":["up to 15"],"summary":"3 sentences, recruiter tone","remoteOk":boolean}. Leave unknown fields empty.\n\n${t.slice(0,12000)}`,{tier:'default'});
+  const f={'c-name':r.name,'c-title':r.title,'c-email':r.email,'c-phone':r.phone,'c-years':r.years,'c-loc':r.location,'c-avail':r.availability,'c-sal':r.salary,'c-skills':(r.skills||[]).join(', '),'c-sum':r.summary};for(const[k,v]of Object.entries(f))if(v!=null&&v!=='')$('#'+k).value=v;$('#c-remote').checked=!!r.remoteOk;toast('Fields filled — check them, choose a legal basis, then save')}catch(e){toast('Extraction failed: '+errMsg(e))}}};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A'&&el.dataset.act!=='client')return;e.preventDefault();const f=A[el.dataset.act];if(f)f(el.dataset)});
+$('#scrim').addEventListener('click',closeDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.edit){(edits[t.dataset.edit]||(edits[t.dataset.edit]={}))[t.dataset.f]=t.value;window.claude?.hot?.snapshot?.(()=>({edits}))}
+ if(t.dataset.filter&&t.tagName==='INPUT'){sel[t.dataset.filter]=t.value;clearTimeout(A.ft);A.ft=setTimeout(()=>{const id=t.id,pos=t.selectionStart;t.blur();render();const n=document.getElementById(id);if(n){n.focus();n.setSelectionRange(pos,pos)}},350)}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.filter&&t.tagName==='SELECT'){sel[t.dataset.filter]=t.value;t.blur();render();return}
+ if(t.dataset.stage){const c=S.clients[t.dataset.stage];if(!c||c.stage===t.value)return;await upd('clients',c.id,{stage:t.value,history:[...(c.history||[]),{t:Date.now(),stage:t.value}]});log('owner','Stage change',c.name+' → '+t.value);if(t.value==='Requirements Received'&&!vals(S.jobs).some(j=>j.isReq&&j.clientId===c.id))reqDrawer(c.id,'');t.blur();render()}
+ if(t.dataset.cstage){const c=S.cands[t.dataset.cstage];if(!c||c.stage===t.value)return;await upd('cands',c.id,{stage:t.value,history:[...(c.history||[]),{t:Date.now(),stage:t.value}]});log('owner','Stage change',c.name+' → '+t.value);t.blur();render()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=i=>(document.getElementById(i)?.value||'').trim();
+ if(f.id==='setf'){const sc={};for(const a of['mi','bd','rec','rep'])sc[a]={on:$('#sch-'+a).checked,times:v('sct-'+a)};sc.weekly={on:$('#sch-weekly').checked,day:+v('s-wday'),time:v('s-wtime')};
+  await saveSettings({agency:v('s-agency')||'Strandwell',sender:v('s-sender'),services:v('s-services'),signature:v('s-sig'),roles:ROLES.filter((r,i)=>$('#role-'+i).checked),rolesPerRun:Math.max(1,+v('s-rpr')||3),country:v('s-country').toUpperCase()||'US',location:v('s-loc')||'remote',diceLocation:v('s-dloc'),autopilot:$('#s-auto').checked,sched:sc,cooldownDays:+v('s-cool')||21,followUpDays:+v('s-fu')||5,maxFollowUps:+v('s-mfu'),matchThreshold:+v('s-thr')||70,feePct:+v('s-fee')||18,retentionDays:+v('s-ret')||365});log('owner','Settings saved','Autopilot '+($('#s-auto').checked?'on':'off'));toast('Settings saved');document.activeElement?.blur();render()}
+ if(f.id==='contactf'){const id=f.dataset.id,c=S.clients[id],em=v('ct-e');if(em&&!isEmail(em))return toast('That email looks wrong');await upd('clients',id,{contacts:[...(c.contacts||[]),{name:v('ct-n'),role:v('ct-r'),email:em}]});log('owner','Contact added',c.name+' — '+v('ct-r'));clientDrawer(id)}
+ if(f.id==='newclf'){const n=v('nc-n');if(!n)return;const id='c'+hash(norm(n));if(S.clients[id])return clientDrawer(id);await save('clients',id,{id,name:n,website:safeUrl(v('nc-w')),notes:v('nc-notes'),stage:'Prospect',source:'Owner',created:Date.now(),signals:[],contacts:[],value:0,priority:'',history:[{t:Date.now(),stage:'Prospect'}]});log('owner','Client added',n);enqueue('bd','bd.research',{clientId:id},'Research '+n);clientDrawer(id)}
+ if(f.id==='reqf'){let cid=f.dataset.client;const comp=v('rq-c');if(!cid&&comp)cid='c'+hash(norm(comp));if(cid&&!S.clients[cid]&&comp)await save('clients',cid,{id:cid,name:comp,stage:'Requirements Received',source:'Owner',created:Date.now(),signals:[],contacts:[],value:0,priority:'high',history:[{t:Date.now(),stage:'Requirements Received'}]});
+  const id=f.dataset.job||'r'+uid(),old=S.jobs[id]||{};const j={...old,id,title:v('rq-t'),company:comp,location:v('rq-l'),salary:v('rq-s'),budget:v('rq-s'),openings:+v('rq-o')||1,urgency:v('rq-u'),description:v('rq-d'),summary:old.summary||v('rq-d'),isReq:true,status:'open',clientId:cid,reqAt:Date.now(),source:old.source||'Client',skills:old.skills||[]};
+  await save('jobs',id,j);const c=S.clients[cid];if(c){const sig=(c.signals||[]).includes(id)?c.signals:[...(c.signals||[]),id];const ch={signals:sig};if(BST.indexOf(c.stage)<BST.indexOf('Requirements Received')){ch.stage='Requirements Received';ch.history=[...(c.history||[]),{t:Date.now(),stage:'Requirements Received'}]}await upd('clients',cid,ch)}
+  log('orch','Handoff BD → Recruitment','Requirement confirmed: '+j.title+' @ '+comp);closeDrawer();if(activeCands().length)enqueue('rec','rec.match',{jobId:id},'Match & rank for '+j.title);sel.job=id;location.hash='matching'}
+ if(f.id==='candf'){const id=f.dataset.id||'k'+uid(),old=S.cands[id];const basis=v('c-basis');if(!basis)return toast('Choose the legal basis for holding this data');
+  const c={...(old||{}),id,name:v('c-name'),title:v('c-title'),email:v('c-email'),phone:v('c-phone'),years:+v('c-years')||0,location:v('c-loc'),availability:v('c-avail'),salary:v('c-sal'),skills:v('c-skills').split(',').map(x=>x.trim()).filter(Boolean),summary:v('c-sum'),remoteOk:$('#c-remote').checked,source:v('c-src'),basis,stage:v('c-stage'),created:old?.created||Date.now(),history:old?.history||[{t:Date.now(),stage:v('c-stage')}]};
+  if(old&&old.stage!==c.stage)c.history=[...c.history,{t:Date.now(),stage:c.stage}];
+  const dupe=!old&&vals(S.cands).find(x=>(c.email&&x.email&&x.email.toLowerCase()===c.email.toLowerCase())||norm(x.name)===norm(c.name)&&norm(x.title)===norm(c.title));if(dupe){toast('Possible duplicate of '+dupe.name+' — opened the existing record');return candDrawer(dupe.id)}
+  await save('cands',id,c);log('owner',old?'Candidate updated':'Candidate added',c.name+' ('+basis+')');closeDrawer();toast('Saved')}});
+
+function route_(){const h=location.hash.slice(1);route=VIEWS.some(v=>v[0]===h)?h:(vals(S.clients).length?'overview':'flow');closeDrawer();render();window.scrollTo(0,0)}
+addEventListener('hashchange',route_);
+addEventListener('claude:export',e=>{if(route==='jobs')e.detail.setRows('table',vals(S.jobs).map(j=>({Role:j.title,Company:j.company,Location:j.location,Salary:j.salary,Source:j.source,Link:j.url})))});
+
+/* ---------- boot ---------- */
+async function boot(){route_();const C=window.claude;if(!C?.use){S.loaded.tried=true;S.err='This page needs to run on claude.ai to use its database, Claude and your connectors.';return render()}
+ const to=setTimeout(()=>{if(!S.loaded.settings){S.err='Still waiting for the database — data may be out of date.';render()}},10000);
+ [db,mcp,sample]=await Promise.all([C.use('db'),C.use('mcp'),C.use('sample')]);S.loaded.tried=true;
+ if(sample){try{canWeb=!!(await sample.limits())?.webSearch}catch{}}
+ if(!db){render();return}
+ const onErr=n=>e=>{S.err='Live updates stopped for '+n+': '+errMsg(e);render()};
+ for(const col of['jobs','clients','cands','matches','approvals','tasks','reports'])db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=structuredClone(d.data()));
+  if(col==='tasks'){for(const id of Object.keys(S.tasks))if(!m[id]&&(S.tasks[id].status==='queued'||S.tasks[id].status==='running'))m[id]=S.tasks[id];
+   if(!snap.metadata.fromCache&&!S.loaded.tasks){S.loaded.tasks=true;for(const t of Object.values(m))if(['running','queued','retrying'].includes(t.status)&&!Q.includes(t.id)&&running?.id!==t.id&&Date.now()-(t.started||t.created)>5*6e4){write('tasks/'+t.id,{...t,status:'failed',error:'Interrupted (page was closed)'})}
+    for(const t of Object.values(m))if(t.status==='done'&&Date.now()-(t.finished||0)>7*864e5)write('tasks/'+t.id,null,true)}}
+  S[col]=m;schedule()},onErr(col));
+ db.collection('logs').orderBy('day','desc').limit(14).onSnapshot(snap=>{const L={};snap.docs.forEach(d=>{const x=structuredClone(d.data());L[x.day]=x.entries||[]});const d=dayKey();if(pendingLog.length){const have=new Set((L[d]||[]).map(e=>e.t+e.action));L[d]=[...(L[d]||[]),...pendingLog.filter(e=>!have.has(e.t+e.action))]}S.logs=L;if(!snap.metadata.fromCache)S.loaded.logs=true;schedule()},onErr('logs'));
+ db.doc('config/settings').onSnapshot(s=>{if(s.exists)S.settings={...DEF,...structuredClone(s.data())};if(!s.metadata.fromCache){S.loaded.settings=true;clearTimeout(to);if(S.err.startsWith('Still'))S.err=''}schedule()},onErr('settings'));
+ setInterval(tick,30000);setTimeout(tick,5000)}
+const h=window.claude?.hot;if(h?.ready)h.ready(d=>{if(d?.edits)edits=d.edits});
+boot();
+}
+</script>
+</body>
+</html>
